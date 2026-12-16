@@ -1,15 +1,12 @@
 """Bilingual service workflow for fictional procedures. No real customer data."""
-import hashlib
 import json
-import sqlite3
 import re
-import time
-import uuid
-from contextlib import closing
 from pathlib import Path
+from typing import Literal
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI
+from fastapi.responses import HTMLResponse, JSONResponse
+from ticket_store import TicketStore
 from langchain_core.runnables import RunnableLambda, RunnableBranch
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -49,10 +46,21 @@ INTENTS = {
 REVIEW = r"多久|多少钱|赔付|获赔|拒赔|能赔|到账|何时|什么时候|how much|how long|payout|when will"
 
 
+# A highly ranked procedure can describe the opposite of the requested action.
+EXCEPTION = re.compile(
+    r"不想|不要|不需要|不打算|不能|无法|不了|失败|报错|出错|没法|错误|异常|撤销|取消|撤回|恢复|找回|误删|误操作|打不开|不成功"
+    r"|\b(?:no|not|never|cannot|can['’]t|don['’]t|doesn['’]t|won['’]t|unable|failed|fails|failure|"
+    r"error|mistake|accidentally|undo|cancel|recover|restore|deleted|reverse|stuck|instead)\b",
+    re.I,
+)
+
+
 def review_reason(x):
     q = x["question"]
     if re.search(REVIEW, q, re.I):
         return "out_of_scope"
+    if EXCEPTION.search(q):
+        return "exception_request"
     intents = [code for code, pattern in INTENTS.items() if re.search(pattern, q, re.I)]
     if len(intents) > 1:
         return "multiple_intents"
@@ -68,9 +76,15 @@ def classify(x):
 
 
 def handoff(x, reason="weak_evidence"):
-    return dict(status="review", reason=reason, source=None, score=x["score"],
-                draft="资料不足，已加入本地人工复核队列。" if x["language"] == "zh"
-                else "Insufficient evidence. Queued for manual review.")
+    return dict(status="review", evidence=evidence(x), reason=reason, source=None, score=x["score"],
+                draft="此问题需要人工确认，已加入本地复核队列。" if x["language"] == "zh"
+                else "Queued for manual review.")
+
+
+def evidence(x):
+    return {"margin": x["margin"], "candidates": [
+        {"id": row["id"], "title": row["title"], "score": row["score"]}
+        for row in x["hits"]]}
 
 
 def workflow(client=None):
@@ -86,12 +100,12 @@ def workflow(client=None):
                 answer = client.chat([dict(role="system", content=prompt), dict(role="user", content=payload)],
                                      temperature=0)
                 result = json.loads(answer["content"])
-            except (KeyError, TypeError, ValueError, RuntimeError, OSError):
+            except (KeyError, TypeError, ValueError, RuntimeError, OSError, IndexError):
                 return handoff(x, "model_error")
             if result != {"id": row["id"], "quote": quote}:
                 return handoff(x, "unverified_quote")
             draft = result["quote"]
-        return dict(status="draft", reason="verified_extract" if client else "local_extract",
+        return dict(status="draft", evidence=evidence(x), reason="verified_extract" if client else "local_extract",
                     source=dict(id=row["id"], title=row["title"], quote=quote),
                     score=x["score"], draft=draft)
 
@@ -101,14 +115,15 @@ def workflow(client=None):
         RunnableLambda(compose)))
 
 
+class Resolution(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    note: str = Field(min_length=1, max_length=500)
+
+
 def create_app(database, client=None):
     chain = workflow(client)
-    app = FastAPI(title="Service Desk / 双语工单助手", version="1.0.0")
-    with closing(sqlite3.connect(database)) as db:
-        db.execute("""CREATE TABLE IF NOT EXISTS tickets(
-          request_id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL,
-          status TEXT NOT NULL, payload TEXT NOT NULL, created REAL NOT NULL)""")
-        db.commit()
+    app = FastAPI(title="Service Desk / 双语工单助手", version="1.1.0")
+    store = TicketStore(database)
 
     @app.get("/", response_class=HTMLResponse)
     def home():
@@ -120,47 +135,23 @@ def create_app(database, client=None):
 
     @app.post("/v1/tickets")
     def process(req: Request):
-        digest = hashlib.sha256(req.question.encode()).hexdigest()
-        with closing(sqlite3.connect(database, timeout=5)) as db:
-            def existing():
-                row = db.execute("SELECT fingerprint, payload FROM tickets WHERE request_id=?",
-                                 (req.request_id,)).fetchone()
-                if row is None:
-                    return None
-                if row[0] != digest:
-                    raise HTTPException(409, "该请求号已用于其他问题。")
-                return json.loads(row[1])
+        result = store.submit(req.request_id, req.question, chain.invoke)
+        if result["status"] == "processing":
+            return JSONResponse(result, status_code=202, headers={"Retry-After": "1"})
+        return result
 
-            prior = existing()
-            if prior:
-                return prior
-            start = time.perf_counter()
-            result = chain.invoke({"question": req.question})
-            if result["status"] == "review":
-                result["question"] = req.question
-            result.update(request_id=req.request_id, trace_id=uuid.uuid4().hex,
-                          workflow_ms=round((time.perf_counter() - start)*1000, 3))
-            # A unique constraint also handles two first submissions arriving concurrently.
-            with db:
-                db.execute("INSERT OR IGNORE INTO tickets VALUES(?,?,?,?,?)",
-                           (req.request_id, digest, result["status"],
-                            json.dumps(result, ensure_ascii=False), time.time()))
-            return existing()
+    @app.get("/v1/tickets/{request_id}")
+    def read(request_id: str):
+        return store.read(request_id)
 
     @app.get("/v1/review")
-    def queue():
-        with closing(sqlite3.connect(database)) as db:
-            return [json.loads(r[0]) for r in db.execute(
-                "SELECT payload FROM tickets WHERE status='review' ORDER BY created DESC LIMIT 100")]
+    def queue(state: Literal["review", "closed"] = "review"):
+        return store.queue(state)
 
     @app.post("/v1/review/{request_id}/resolve")
-    def resolve(request_id: str):
-        with closing(sqlite3.connect(database)) as db, db:
-            row = db.execute("UPDATE tickets SET status='closed' WHERE request_id=? AND status='review'",
-                             (request_id,))
-            if not row.rowcount:
-                raise HTTPException(404, "没有待复核的记录")
-            return {"request_id": request_id, "status": "closed"}
+    def resolve(request_id: str, decision: Resolution | None = None):
+        return store.close(request_id, decision.note if decision else None)
+
     return app
 
 

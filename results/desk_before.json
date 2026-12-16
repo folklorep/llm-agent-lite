@@ -1,0 +1,81 @@
+{
+  "concurrent_requests": 12,
+  "simulated_calls": 12,
+  "unique_traces": 1,
+  "replay_after_close": "review",
+  "matched": 6,
+  "probes": [
+    {
+      "question": "我不想删除草稿，怎么恢复？",
+      "expected": "review",
+      "actual": "OPS-06",
+      "reason": "local_extract"
+    },
+    {
+      "question": "I cannot upload missing documents",
+      "expected": "review",
+      "actual": "OPS-01",
+      "reason": "local_extract"
+    },
+    {
+      "question": "导出电子回单一直失败",
+      "expected": "review",
+      "actual": "OPS-05",
+      "reason": "local_extract"
+    },
+    {
+      "question": "How do I cancel a phone number update?",
+      "expected": "review",
+      "actual": "OPS-03",
+      "reason": "local_extract"
+    },
+    {
+      "question": "我想撤销已经上传的资料",
+      "expected": "review",
+      "actual": "OPS-01",
+      "reason": "local_extract"
+    },
+    {
+      "question": "I deleted my draft by mistake",
+      "expected": "review",
+      "actual": "OPS-06",
+      "reason": "local_extract"
+    },
+    {
+      "question": "我想补交材料",
+      "expected": "OPS-01",
+      "actual": "OPS-01",
+      "reason": "local_extract"
+    },
+    {
+      "question": "Check application status",
+      "expected": "OPS-02",
+      "actual": "OPS-02",
+      "reason": "local_extract"
+    },
+    {
+      "question": "我想更新联系方式",
+      "expected": "OPS-03",
+      "actual": "OPS-03",
+      "reason": "local_extract"
+    },
+    {
+      "question": "Download a blank form",
+      "expected": "OPS-04",
+      "actual": "OPS-04",
+      "reason": "local_extract"
+    },
+    {
+      "question": "如何导出电子回单",
+      "expected": "OPS-05",
+      "actual": "OPS-05",
+      "reason": "local_extract"
+    },
+    {
+      "question": "Delete my unsent draft",
+      "expected": "OPS-06",
+      "actual": "OPS-06",
+      "reason": "local_extract"
+    }
+  ]
+}
