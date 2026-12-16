@@ -25,3 +25,11 @@ data/*.db
 
 # 本地学习笔记，不入库
 项目笔记.md
+
+# Local workflow state
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+.env.local
+.pytest_cache/

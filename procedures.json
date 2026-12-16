@@ -1,0 +1,44 @@
+[
+  {
+    "id": "OPS-01",
+    "title": "补交材料 · Missing documents",
+    "terms": "理赔 案件 补件 补充资料 上传 missing documents upload additional files claim",
+    "zh": "在「我的申请」中打开待补件记录，选择「补交材料」。提交后在记录中查看回执。",
+    "en": "Open the pending case in My Requests, choose Add documents and check the receipt after submission."
+  },
+  {
+    "id": "OPS-02",
+    "title": "申请进度 · Request status",
+    "terms": "查询 处理进度 查看状态 审核 申请到哪一步 check application progress track status",
+    "zh": "进入「我的申请」，按申请编号查询进度。页面会显示当前处理阶段和最后更新时间。",
+    "en": "Search My Requests by reference number to see the current stage and last update."
+  },
+  {
+    "id": "OPS-03",
+    "title": "联系方式 · Contact details",
+    "terms": "更新 手机号 电话 联系方式 修改手机 change mobile phone number update contact",
+    "zh": "在「个人资料」选择「联系方式」，通过验证后保存新手机号。无法验证时转服务台核对。",
+    "en": "Open Contact details under Profile and verify the new phone number. Contact support if verification fails."
+  },
+  {
+    "id": "OPS-04",
+    "title": "表单下载 · Download form",
+    "terms": "下载 空白申请表 download blank application form template",
+    "zh": "进入「资料中心」的「常用表单」，按业务类别下载空白表格。",
+    "en": "Go to Forms in the Resource Centre and select the category to download a blank form."
+  },
+  {
+    "id": "OPS-05",
+    "title": "电子回单 · Receipt export",
+    "terms": "历史回执 电子回单 导出凭证 download export electronic receipt",
+    "zh": "在「历史记录」中打开已完成的申请，选择「导出回单」。",
+    "en": "Open a completed request in History and choose Export receipt."
+  },
+  {
+    "id": "OPS-06",
+    "title": "撤回草稿 · Delete draft",
+    "terms": "删除草稿 未提交 discard delete unsent draft",
+    "zh": "在「草稿箱」中选择未提交的记录，核对后点击「删除草稿」。",
+    "en": "In Drafts, select an unsent request, verify its details and choose Delete draft."
+  }
+]

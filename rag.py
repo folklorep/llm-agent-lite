@@ -32,6 +32,7 @@
 再没有就用内置兜底 —— 保证 demo 在任何情况下都能跑起来。
 """
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -118,6 +119,12 @@ def _tokenize(text: str) -> set:
 
 
 # ============================================================ 三种检索实现
+@lru_cache(maxsize=512)
+def _doc_tokens(text: str) -> frozenset:
+    """Bounded, content-keyed cache. User queries are never cached."""
+    return frozenset(_tokenize(text))
+
+
 def _retrieve_keyword(query: str, items: List[Dict], top_k: int) -> List[Dict]:
     """模式一：关键词重合度打分。
 
@@ -140,8 +147,8 @@ def _retrieve_keyword(query: str, items: List[Dict], top_k: int) -> List[Dict]:
     scored = []
     for item in items:
         # 标题单独算，权重压低 —— 标题是"章节名"，不代表正文内容
-        tag_tokens = _tokenize(item["tag"])
-        body_tokens = _tokenize(item["text"])
+        tag_tokens = _doc_tokens(item["tag"])
+        body_tokens = _doc_tokens(item["text"])
 
         body_hit = len(q_tokens & body_tokens)
         tag_hit = len(q_tokens & tag_tokens)

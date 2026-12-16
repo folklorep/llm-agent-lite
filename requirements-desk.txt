@@ -1,0 +1,6 @@
+langchain-core==1.9.5
+fastapi==0.143.1
+pydantic>=2.7.4,<3
+requests>=2.31,<3
+uvicorn==0.54.0
+httpx==0.29.0

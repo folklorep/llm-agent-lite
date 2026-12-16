@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>杨逸晨 · 双语工单助手</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f8;color:#112d41;font:15px/1.65 system-ui,"Microsoft YaHei";margin:0}
+main{max-width:1080px;margin:0 auto;padding:24px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:12px 0 24px}header strong{font-size:19px}b,small,header span{color:#106e69}h1{margin:8px 0;font-size:clamp(24px,3.5vw,38px)}
+h2{font-size:18px;margin:0 0 12px}article,.card{padding:24px;border-radius:14px;background:white;border:1px solid #dae4ea}
+.hero{background:#102f44;color:white;padding:26px 32px;border-radius:16px}.hero p{color:#c8dce5;margin:0}.hero small{color:#86dfcb;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}button{cursor:pointer;border-radius:8px;border:1px solid #d4dfe6;background:white;text-align:left;font:inherit;color:inherit;padding:10px 14px}
+.list button{width:100%;margin:4px 0}button[aria-pressed=true],button:hover{background:#e9f7f2;border-color:#088274;color:#006758}
+#status{font-size:14px;color:#07736b}#answer{font-size:19px;line-height:1.75;margin:23px 0}#source{font-size:14px;color:#556a7a}
+hr{border:0;border-bottom:1px solid #e3ebef;margin:18px 0}code{font:13px Consolas,monospace}
+.muted,footer{font-size:13px;color:#546e7d}footer{margin-top:18px;flex-wrap:wrap}a{color:#046762}
+.meter{display:grid;grid-template-columns:74px 1fr 80px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.bar{background:#eef3f7;height:10px;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#6c899c}.bar .accent{background:#008579}
+input{min-width:0;width:100%;font:inherit;border-radius:6px;border:1px solid #c3d5df;padding:9px}form button{white-space:nowrap}
+[hidden]{display:none!important}summary{cursor:pointer}li{margin-bottom:8px}
+@media(max-width:740px){main{padding:14px}.grid{grid-template-columns:1fr}.hero,article,.card{padding:18px}header span{font-size:12px}}
+</style>
+<main><header><strong>杨逸晨　/　AI 应用开发</strong><span>Python　·　LangChain Core　·　FastAPI</span></header>
+<div class="hero"><small>CASE STUDY　01　/　BILINGUAL SERVICE DESK</small>
+<h1>这张工单，能直接给出回复吗？</h1>
+<p>从 6 条虚构服务流程中寻找依据。证据充分时提取原文作为草稿，涉及结果承诺、意图冲突或依据不足时转人工复核。</p></div>
+<div class="grid"><article><div class="row"><h2>选择客户问题</h2><small id="mode"></small></div>
+<div class="list" id="questions"></div>
+<form id="live" hidden><hr><div class="row"><input id="q" minlength="2" maxlength="350" required placeholder="仅输入虚构问题"><button>提交</button></div></form>
+</article><article aria-live="polite"><div class="row"><h2>工单处理结果</h2><b id="status"></b></div>
+<div id="answer"></div><div id="source"></div><hr>
+<div class="row"><span>检索相似度</span><code id="score"></code></div>
+<div class="row"><span>处理规则</span><code id="reason"></code></div>
+<p class="muted">相似度只反映文本匹配程度。即使检索出“补交材料”，也不能据此承诺到账日期。</p>
+<div id="extra" hidden><a href="/v1/review" target="_blank">查看本地复核队列</a>　<a href="/docs" target="_blank">API 文档</a></div>
+</article></div>
+<div class="card"><div class="row"><h2>原知识库的检索对照实验</h2><small>35 个文本块　/　50 题</small></div>
+<div class="grid" style="margin:0"><div><b>Hit@3　前三条是否包含目标关键词</b>
+<div class="meter">关键词<div class="bar"><i style="width:82%"></i></div>41 / 50</div>
+<div class="meter">TF-IDF<div class="bar"><i class="accent" style="width:88%"></i></div>44 / 50</div>
+<div class="muted">33 道改写题中，命中数从 25 提升到 28。</div></div>
+<div><b>关键词检索耗时　P95</b>
+<div class="meter">优化前<div class="bar"><i style="width:100%"></i></div>_BEFORE_ ms</div>
+<div class="meter">分词缓存<div class="bar"><i class="accent" style="width:_PCT_%"></i></div>_AFTER_ ms</div>
+<div class="muted">预热后各查询 500 次，不含网络和模型推理。</div></div></div>
+<hr><details><summary>查看实验口径和局限</summary><p>评测语料为原项目学习笔记，与上方工单样例分开。Hit@3 比较关键词基线和 TF-IDF 余弦检索。性能实验单独比较业务关键词检索的缓存前后表现，每题执行 10 次，按最近秩计算 P95。50 题的前三条及分数完全一致。结果仅反映本机小样本，未测试线上并发容量。</p></details></div>
+<footer><span>个人项目 · 虚构流程 · 本地提取模式样例 · 无真实客户信息</span><a href="https://github.com/folklorep/llm-agent-lite">查看原项目源码 ↗</a></footer></main>
+<script>
+const data=_EXAMPLES_;
+const el=id=>document.getElementById(id);
+const display=r=>{
+ el("status").textContent=r.status==="draft"?"生成草稿":"人工复核";
+ el("answer").textContent=r.draft;
+ el("source").textContent=r.source?"引用　"+r.source.id+"　"+r.source.title:"未生成客户答复";
+ el("score").textContent=r.score.toFixed(3);
+ el("reason").textContent=({local_extract:"原文提取",weak_evidence:"检索依据不足",out_of_scope:"涉及结果或时效承诺",multiple_intents:"多个意图需拆分",intent_mismatch:"问题与首条依据不匹配",verified_extract:"模型引文已核验",model_error:"模型异常",unverified_quote:"引文未通过"})[r.reason];
+};
+const online=location.protocol!=="file:";
+el("mode").textContent="接口样例回放";
+data.forEach((r,i)=>{const b=document.createElement("button");b.textContent=r.q;b.onclick=()=>{
+ for(const x of el("questions").children)x.setAttribute("aria-pressed",x===b);
+ display(r.result);el('q').value=r.q;
+};el("questions").appendChild(b);if(i===0)b.click()});
+if(online){el("live").hidden=false;el("extra").hidden=false;el("live").onsubmit=async e=>{
+ e.preventDefault();try{const response=await fetch("/v1/tickets",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({request_id:crypto.randomUUID(),question:el("q").value})});if(!response.ok)throw Error();
+ for(const x of el("questions").children)x.setAttribute("aria-pressed",false);
+ display(await response.json());el("mode").textContent="样例回放 · 下方可实时提交";
+ }catch{alert("提交失败，请检查输入或本地服务。")}}}
+</script></html>
