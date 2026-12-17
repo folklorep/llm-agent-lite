@@ -1,0 +1,45 @@
+name: Desk checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      LANGCHAIN_TRACING_V2: "false"
+      LANGSMITH_TRACING: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install local workflow dependencies
+        run: python -m pip install -r requirements-desk.txt numpy
+      - name: Check workflow, storage and offline routing
+        run: |
+          python -m unittest test_desk test_workflow test_routing test_semantic
+          python routing_eval.py
+          python render_demo.py
+          git diff --exit-code -- desk.html results/cases.json
+      - name: HTTP load smoke test
+        run: python load_desk.py --count 24
+      - name: Build and start local container
+        run: docker compose up --build --wait --wait-timeout 90
+      - name: Confirm API and persistence across container recreation
+        run: |
+          python check_container.py submit
+          docker compose up --force-recreate --wait --wait-timeout 90
+          python check_container.py verify
+      - name: Print diagnostics
+        if: failure()
+        run: docker compose logs --tail 40 desk
+      - name: Stop test service
+        if: always()
+        run: docker compose down

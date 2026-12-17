@@ -2,6 +2,7 @@
 import hashlib
 import json
 import sqlite3
+import threading
 import time
 import uuid
 from contextlib import closing
@@ -19,6 +20,9 @@ def payload(row):
 
 class TicketStore:
     def __init__(self, path, lease_seconds=120, wait_seconds=2):
+        # Serialize only short local writes; inference and retry sleeps stay outside.
+        # Other app instances still coordinate via SQLite transactions.
+        self._writer = threading.Lock()
         self.path = path
         self.lease_seconds = lease_seconds
         self.wait_seconds = wait_seconds
@@ -44,7 +48,7 @@ class TicketStore:
             raise HTTPException(409, "该请求号已用于其他问题。")
 
     def reserve(self, key, fingerprint, owner):
-        with closing(self.connect()) as db, db:
+        with self._writer, closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             saved = db.execute("SELECT * FROM tickets WHERE request_id=?", (key,)).fetchone()
             if saved:
@@ -79,7 +83,7 @@ class TicketStore:
                 result["question"] = question
             result.update(request_id=key, trace_id=owner,
                           workflow_ms=round((time.perf_counter() - start)*1000, 3))
-            with closing(self.connect()) as db, db:
+            with self._writer, closing(self.connect()) as db, db:
                 # A replaced worker must never overwrite a more recent result.
                 row = db.execute("DELETE FROM inflight WHERE request_id=? AND owner=?", (key, owner))
                 if row.rowcount == 1:
@@ -93,7 +97,7 @@ class TicketStore:
                     return payload(saved)
                 raise HTTPException(409, "处理权已转移，请使用原请求号重试。")
         except BaseException:
-            with closing(self.connect()) as db, db:
+            with self._writer, closing(self.connect()) as db, db:
                 db.execute("DELETE FROM inflight WHERE request_id=? AND owner=?", (key, owner))
             raise
 
@@ -116,7 +120,7 @@ class TicketStore:
                 f"SELECT * FROM tickets WHERE status=? ORDER BY created {order} LIMIT 100", (state,))]
 
     def close(self, key, note):
-        with closing(self.connect()) as db, db:
+        with self._writer, closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM tickets WHERE request_id=? AND status='review'",
                              (key,)).fetchone()

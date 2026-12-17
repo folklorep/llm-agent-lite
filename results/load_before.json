@@ -1,0 +1,50 @@
+{
+  "transport": "HTTP/1.1 loopback, keep-alive, one warm-up per client per run",
+  "mode": "local extraction, single Uvicorn process, temporary SQLite, no model",
+  "system": "Windows",
+  "python": "3.12.9",
+  "sqlite": "3.45.3",
+  "uvicorn": "0.54.0",
+  "runs": [
+    {
+      "scenario": "unique_ids",
+      "clients": 1,
+      "requests": 160,
+      "http_200": 160,
+      "unique_traces": 160,
+      "requests_per_second": 43.24,
+      "latency_ms": {
+        "p50": 20.953,
+        "p95": 37.163,
+        "p99": 45.016
+      }
+    },
+    {
+      "scenario": "unique_ids",
+      "clients": 8,
+      "requests": 160,
+      "http_200": 160,
+      "unique_traces": 160,
+      "requests_per_second": 44.67,
+      "latency_ms": {
+        "p50": 35.366,
+        "p95": 594.191,
+        "p99": 1583.323
+      }
+    },
+    {
+      "scenario": "same_id",
+      "clients": 8,
+      "requests": 160,
+      "http_200": 160,
+      "unique_traces": 1,
+      "requests_per_second": 142.15,
+      "latency_ms": {
+        "p50": 7.508,
+        "p95": 274.418,
+        "p99": 458.135
+      }
+    }
+  ],
+  "persisted_excluding_warmups": 321
+}

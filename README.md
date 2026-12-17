@@ -4,6 +4,14 @@
 
 **[双语工单助手与运行指南](SERVICE_DESK.md) · [工作流代码](desk.py) · [接口测试](test_desk.py) · [检索实验数据](results/bench.json)**
 
+## 当用户想保存草稿，助手却建议删除
+
+在六条虚构流程中，旧规则会把“怎么保存草稿？”匹配到删除步骤。新版在生成前核对请求的动作和状态。可直接打开离线对照页，或启动服务后在 `/compare` 输入新问题。
+
+**[分流实验与压测报告](ROUTING.md) · [下载离线回放](https://raw.githubusercontent.com/folklorep/llm-agent-lite/main/routing_lab.html) · [自动检查](https://github.com/folklorep/llm-agent-lite/actions/workflows/desk.yml)**
+
+28 组中英文开发样例中，应复核却生成步骤的情况从 23/28 降至 0/28，常规请求的正确草稿数保持 26/28。保留了两条因证据偏弱转人工的英文问题。这些数据只描述自建样例。使用 `docker compose up --build --wait` 启动本机工单服务。
+
 ## 本地语义检索 · Retrieval Lab
 
 用同一组 50 道题比较关键词、TF-IDF、BGE 与混合排序。相较 TF-IDF，混合检索首条命中从 **31/50 提升到 38/50**，前三条命中从 **44/50 提升到 46/50**。另外 12 道无答案问题中有 3 道误召回。指标按标注词匹配，衡量检索表现。
@@ -409,9 +417,9 @@ echo {"jsonrpc":"2.0","id":1,"method":"tools/list"} | python mcp_server.py
 - [x] **P9 会话持久化**：内存字典 → SQLite，重启不丢（见上节）
 - [x] P6 测试（7 个文件，134 断言，全部正常退出）
 - [x] P3-续 本地 BGE 语义检索、TF-IDF 排名融合与逐题评测
-- [ ] P10 容器化（Dockerfile）—— 当前开发环境未安装 Docker，暂未做
+- [x] P10 工单服务容器化与 Compose 持久化验证脚本
 - [ ] P8 自主检索循环（检索 → 模型判断资料是否够 → 不够就改写查询再检索）
-- [ ] P6-续 迁移到 pytest + GitHub Actions
+- [x] P6-续 GitHub Actions 执行回归检查、HTTP 压测和容器重建验证
 
 ## 🧭 我是怎么学这个项目的
 

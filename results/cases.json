@@ -4,6 +4,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.3531,
         "candidates": [
           {
@@ -34,6 +35,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.2684,
         "candidates": [
           {
@@ -59,6 +61,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.4404,
         "candidates": [
           {
@@ -89,6 +92,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.1197,
         "candidates": [
           {
@@ -119,6 +123,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.3308,
         "candidates": [
           {
@@ -149,6 +154,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.0663,
         "candidates": [
           {
@@ -179,6 +185,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.5152,
         "candidates": [
           {
@@ -209,6 +216,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.315,
         "candidates": [
           {
@@ -239,6 +247,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.5974,
         "candidates": [
           {
@@ -269,6 +278,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.2514,
         "candidates": [
           {
@@ -299,6 +309,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.6465,
         "candidates": [
           {
@@ -324,6 +335,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.395,
         "candidates": [
           {
@@ -349,6 +361,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.3063,
         "candidates": [
           {
@@ -376,6 +389,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.1433,
         "candidates": [
           {
@@ -398,6 +412,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.0539,
         "candidates": [
           {
@@ -425,6 +440,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.0228,
         "candidates": [
           {
@@ -452,6 +468,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.0012,
         "candidates": [
           {
@@ -479,6 +496,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.074,
         "candidates": [
           {
@@ -506,6 +524,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.5174,
         "candidates": [
           {
@@ -533,6 +552,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.2765,
         "candidates": [
           {
@@ -555,6 +575,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.5314,
         "candidates": [
           {
@@ -582,6 +603,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.1026,
         "candidates": [
           {
@@ -609,6 +631,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.1207,
         "candidates": [
           {
@@ -636,6 +659,7 @@
     "result": {
       "status": "review",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.0707,
         "candidates": [
           {
@@ -663,6 +687,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.4761,
         "candidates": [
           {
@@ -693,6 +718,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.1349,
         "candidates": [
           {
@@ -723,6 +749,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.4488,
         "candidates": [
           {
@@ -753,6 +780,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.3374,
         "candidates": [
           {
@@ -783,6 +811,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.5729,
         "candidates": [
           {
@@ -813,6 +842,7 @@
     "result": {
       "status": "draft",
       "evidence": {
+        "policy": "actions-v1",
         "margin": 0.3281,
         "candidates": [
           {

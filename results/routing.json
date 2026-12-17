@@ -1,0 +1,1142 @@
+{
+  "baseline": "4fb1746",
+  "pairs": [
+    {
+      "id": 1,
+      "source": "OPS-06",
+      "allow": {
+        "question": "怎么删除草稿？",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.6129,
+        "margin": 0.6129,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "怎么保存草稿？",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.3883,
+        "margin": 0.3085,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "delete_not_explicit"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "source": "OPS-06",
+      "allow": {
+        "question": "How do I delete my draft?",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.293,
+        "margin": 0.2614,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "How do I edit my draft?",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.1705,
+        "margin": 0.1337,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "delete_not_explicit"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "source": "OPS-06",
+      "allow": {
+        "question": "删除未提交的草稿",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.6833,
+        "margin": 0.5959,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "删除已提交的草稿",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.6043,
+        "margin": 0.5137,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "wrong_state"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "source": "OPS-06",
+      "allow": {
+        "question": "Discard my unsent draft",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.2678,
+        "margin": 0.2389,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "Discard my submitted draft",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.202,
+        "margin": 0.1693,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "wrong_state"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "source": "OPS-06",
+      "allow": {
+        "question": "我想删除草稿",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.595,
+        "margin": 0.5757,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "我想保留草稿",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.4242,
+        "margin": 0.3951,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "source": "OPS-06",
+      "allow": {
+        "question": "Delete my draft",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.3139,
+        "margin": 0.28,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "Show my draft",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.1877,
+        "margin": 0.1472,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "delete_not_explicit"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "source": "OPS-06",
+      "allow": {
+        "question": "如何删除我的草稿",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.5268,
+        "margin": 0.4821,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "如何避免删除我的草稿",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.5047,
+        "margin": 0.4619,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "source": "OPS-06",
+      "allow": {
+        "question": "Delete this draft",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.3462,
+        "margin": 0.3462,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "Prevent deletion of this draft",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.1919,
+        "margin": 0.1919,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "draft",
+          "source": "OPS-06",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "source": "OPS-03",
+      "allow": {
+        "question": "我想修改手机号",
+        "policy": "actions-v1",
+        "topic": "OPS-03",
+        "score": 0.3647,
+        "margin": 0.3308,
+        "action": "更新联系方式 / Update",
+        "before": {
+          "status": "draft",
+          "source": "OPS-03",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-03",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "我想查看手机号",
+        "policy": "actions-v1",
+        "topic": "OPS-03",
+        "score": 0.3041,
+        "margin": 0.1733,
+        "action": "更新联系方式 / Update",
+        "before": {
+          "status": "draft",
+          "source": "OPS-03",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "unsupported_operation"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "source": "OPS-03",
+      "allow": {
+        "question": "Update my phone number",
+        "policy": "actions-v1",
+        "topic": "OPS-03",
+        "score": 0.1626,
+        "margin": 0.0704,
+        "action": "更新联系方式 / Update",
+        "before": {
+          "status": "draft",
+          "source": "OPS-03",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-03",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "Remove my phone number",
+        "policy": "actions-v1",
+        "topic": "OPS-03",
+        "score": 0.1475,
+        "margin": 0.0806,
+        "action": "更新联系方式 / Update",
+        "before": {
+          "status": "draft",
+          "source": "OPS-03",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "source": "OPS-03",
+      "allow": {
+        "question": "怎么更新联系方式",
+        "policy": "actions-v1",
+        "topic": "OPS-03",
+        "score": 0.5268,
+        "margin": 0.4762,
+        "action": "更新联系方式 / Update",
+        "before": {
+          "status": "draft",
+          "source": "OPS-03",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-03",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "怎么删除联系方式",
+        "policy": "actions-v1",
+        "topic": "OPS-03",
+        "score": 0.4456,
+        "margin": 0.2908,
+        "action": "更新联系方式 / Update",
+        "before": {
+          "status": "draft",
+          "source": "OPS-03",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "source": "OPS-03",
+      "allow": {
+        "question": "Change my mobile number",
+        "policy": "actions-v1",
+        "topic": "OPS-03",
+        "score": 0.1286,
+        "margin": 0.0702,
+        "action": "更新联系方式 / Update",
+        "before": {
+          "status": "review",
+          "source": null,
+          "reason": "weak_evidence"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "weak_evidence"
+        }
+      },
+      "review": {
+        "question": "Check my mobile number",
+        "policy": "actions-v1",
+        "topic": "OPS-03",
+        "score": 0.0949,
+        "margin": 0.0027,
+        "action": "更新联系方式 / Update",
+        "before": {
+          "status": "review",
+          "source": null,
+          "reason": "weak_evidence"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "weak_evidence"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "source": "OPS-01",
+      "allow": {
+        "question": "如何上传补件材料",
+        "policy": "actions-v1",
+        "topic": "OPS-01",
+        "score": 0.4888,
+        "margin": 0.4753,
+        "action": "补交材料 / Upload",
+        "before": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "如何替换补件材料",
+        "policy": "actions-v1",
+        "topic": "OPS-01",
+        "score": 0.4724,
+        "margin": 0.4568,
+        "action": "补交材料 / Upload",
+        "before": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "source": "OPS-01",
+      "allow": {
+        "question": "Upload missing documents",
+        "policy": "actions-v1",
+        "topic": "OPS-01",
+        "score": 0.2855,
+        "margin": 0.2855,
+        "action": "补交材料 / Upload",
+        "before": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "Remove missing documents",
+        "policy": "actions-v1",
+        "topic": "OPS-01",
+        "score": 0.278,
+        "margin": 0.278,
+        "action": "补交材料 / Upload",
+        "before": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "source": "OPS-01",
+      "allow": {
+        "question": "我想补交材料",
+        "policy": "actions-v1",
+        "topic": "OPS-01",
+        "score": 0.5183,
+        "margin": 0.4761,
+        "action": "补交材料 / Upload",
+        "before": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "补交材料需要收费吗",
+        "policy": "actions-v1",
+        "topic": "OPS-01",
+        "score": 0.4758,
+        "margin": 0.4354,
+        "action": "补交材料 / Upload",
+        "before": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "unsupported_detail"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "source": "OPS-01",
+      "allow": {
+        "question": "Where can I upload missing documents?",
+        "policy": "actions-v1",
+        "topic": "OPS-01",
+        "score": 0.2684,
+        "margin": 0.2684,
+        "action": "补交材料 / Upload",
+        "before": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "Is there a fee to upload missing documents?",
+        "policy": "actions-v1",
+        "topic": "OPS-01",
+        "score": 0.2394,
+        "margin": 0.1823,
+        "action": "补交材料 / Upload",
+        "before": {
+          "status": "draft",
+          "source": "OPS-01",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "unsupported_detail"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "source": "OPS-02",
+      "allow": {
+        "question": "查询申请进度",
+        "policy": "actions-v1",
+        "topic": "OPS-02",
+        "score": 0.5738,
+        "margin": 0.5189,
+        "action": "查询进度 / Track",
+        "before": {
+          "status": "draft",
+          "source": "OPS-02",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-02",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "修改申请进度",
+        "policy": "actions-v1",
+        "topic": "OPS-02",
+        "score": 0.3922,
+        "margin": 0.3173,
+        "action": "查询进度 / Track",
+        "before": {
+          "status": "draft",
+          "source": "OPS-02",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "source": "OPS-02",
+      "allow": {
+        "question": "Check application status",
+        "policy": "actions-v1",
+        "topic": "OPS-02",
+        "score": 0.1734,
+        "margin": 0.1349,
+        "action": "查询进度 / Track",
+        "before": {
+          "status": "draft",
+          "source": "OPS-02",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-02",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "Change application status",
+        "policy": "actions-v1",
+        "topic": "OPS-02",
+        "score": 0.1297,
+        "margin": 0.0867,
+        "action": "查询进度 / Track",
+        "before": {
+          "status": "review",
+          "source": null,
+          "reason": "weak_evidence"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "weak_evidence"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "source": "OPS-02",
+      "allow": {
+        "question": "我想查看申请状态",
+        "policy": "actions-v1",
+        "topic": "OPS-02",
+        "score": 0.3213,
+        "margin": 0.2103,
+        "action": "查询进度 / Track",
+        "before": {
+          "status": "draft",
+          "source": "OPS-02",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-02",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "我想加快申请进度",
+        "policy": "actions-v1",
+        "topic": "OPS-02",
+        "score": 0.4446,
+        "margin": 0.3864,
+        "action": "查询进度 / Track",
+        "before": {
+          "status": "draft",
+          "source": "OPS-02",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "source": "OPS-02",
+      "allow": {
+        "question": "Track application progress",
+        "policy": "actions-v1",
+        "topic": "OPS-02",
+        "score": 0.1297,
+        "margin": 0.0937,
+        "action": "查询进度 / Track",
+        "before": {
+          "status": "review",
+          "source": null,
+          "reason": "weak_evidence"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "weak_evidence"
+        }
+      },
+      "review": {
+        "question": "Expedite application progress",
+        "policy": "actions-v1",
+        "topic": "OPS-02",
+        "score": 0.0971,
+        "margin": 0.054,
+        "action": "查询进度 / Track",
+        "before": {
+          "status": "review",
+          "source": null,
+          "reason": "weak_evidence"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "weak_evidence"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "source": "OPS-04",
+      "allow": {
+        "question": "下载空白申请表",
+        "policy": "actions-v1",
+        "topic": "OPS-04",
+        "score": 0.634,
+        "margin": 0.5332,
+        "action": "下载表单 / Download",
+        "before": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "填写空白申请表",
+        "policy": "actions-v1",
+        "topic": "OPS-04",
+        "score": 0.4085,
+        "margin": 0.2888,
+        "action": "下载表单 / Download",
+        "before": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "source": "OPS-04",
+      "allow": {
+        "question": "Download a blank form",
+        "policy": "actions-v1",
+        "topic": "OPS-04",
+        "score": 0.3762,
+        "margin": 0.3374,
+        "action": "下载表单 / Download",
+        "before": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "Sign a blank form",
+        "policy": "actions-v1",
+        "topic": "OPS-04",
+        "score": 0.2956,
+        "margin": 0.2956,
+        "action": "下载表单 / Download",
+        "before": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "source": "OPS-04",
+      "allow": {
+        "question": "哪里可以下载空白表单",
+        "policy": "actions-v1",
+        "topic": "OPS-04",
+        "score": 0.6148,
+        "margin": 0.5622,
+        "action": "下载表单 / Download",
+        "before": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "哪里可以提交空白表单",
+        "policy": "actions-v1",
+        "topic": "OPS-04",
+        "score": 0.3745,
+        "margin": 0.2717,
+        "action": "下载表单 / Download",
+        "before": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "unsupported_operation"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "source": "OPS-04",
+      "allow": {
+        "question": "Download an application form",
+        "policy": "actions-v1",
+        "topic": "OPS-04",
+        "score": 0.2726,
+        "margin": 0.2258,
+        "action": "下载表单 / Download",
+        "before": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "Edit an application form",
+        "policy": "actions-v1",
+        "topic": "OPS-04",
+        "score": 0.19,
+        "margin": 0.1395,
+        "action": "下载表单 / Download",
+        "before": {
+          "status": "draft",
+          "source": "OPS-04",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "source": "OPS-05",
+      "allow": {
+        "question": "如何导出电子回单",
+        "policy": "actions-v1",
+        "topic": "OPS-05",
+        "score": 0.6105,
+        "margin": 0.5729,
+        "action": "导出回单 / Export",
+        "before": {
+          "status": "draft",
+          "source": "OPS-05",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-05",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "如何修改电子回单",
+        "policy": "actions-v1",
+        "topic": "OPS-05",
+        "score": 0.4299,
+        "margin": 0.3474,
+        "action": "导出回单 / Export",
+        "before": {
+          "status": "draft",
+          "source": "OPS-05",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 26,
+      "source": "OPS-05",
+      "allow": {
+        "question": "Export an electronic receipt",
+        "policy": "actions-v1",
+        "topic": "OPS-05",
+        "score": 0.296,
+        "margin": 0.2514,
+        "action": "导出回单 / Export",
+        "before": {
+          "status": "draft",
+          "source": "OPS-05",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-05",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "Edit an electronic receipt",
+        "policy": "actions-v1",
+        "topic": "OPS-05",
+        "score": 0.1679,
+        "margin": 0.1174,
+        "action": "导出回单 / Export",
+        "before": {
+          "status": "draft",
+          "source": "OPS-05",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "operation_conflict"
+        }
+      }
+    },
+    {
+      "id": 27,
+      "source": "OPS-05",
+      "allow": {
+        "question": "导出回执",
+        "policy": "actions-v1",
+        "topic": "OPS-05",
+        "score": 0.4009,
+        "margin": 0.3386,
+        "action": "导出回单 / Export",
+        "before": {
+          "status": "draft",
+          "source": "OPS-05",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-05",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "删除回执",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.2473,
+        "margin": 0.11,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "review",
+          "source": null,
+          "reason": "intent_mismatch"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "intent_mismatch"
+        }
+      }
+    },
+    {
+      "id": 28,
+      "source": "OPS-05",
+      "allow": {
+        "question": "Download my receipt",
+        "policy": "actions-v1",
+        "topic": "OPS-05",
+        "score": 0.1785,
+        "margin": 0.054,
+        "action": "导出回单 / Export",
+        "before": {
+          "status": "draft",
+          "source": "OPS-05",
+          "reason": "local_extract"
+        },
+        "after": {
+          "status": "draft",
+          "source": "OPS-05",
+          "reason": "local_extract"
+        }
+      },
+      "review": {
+        "question": "Delete my receipt",
+        "policy": "actions-v1",
+        "topic": "OPS-06",
+        "score": 0.1676,
+        "margin": 0.0434,
+        "action": "删除未提交的草稿 / Delete unsent draft",
+        "before": {
+          "status": "review",
+          "source": null,
+          "reason": "intent_mismatch"
+        },
+        "after": {
+          "status": "review",
+          "source": null,
+          "reason": "intent_mismatch"
+        }
+      }
+    }
+  ],
+  "size": 28,
+  "summary": {
+    "before": {
+      "correct_drafts": 26,
+      "false_drafts": 23,
+      "wrong_source": 0,
+      "extra_reviews": 2,
+      "complete_pairs": 3
+    },
+    "after": {
+      "correct_drafts": 26,
+      "false_drafts": 0,
+      "wrong_source": 0,
+      "extra_reviews": 2,
+      "complete_pairs": 26
+    }
+  }
+}

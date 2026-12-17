@@ -58,11 +58,12 @@ input{min-width:0;width:100%;font:inherit;border-radius:6px;border:1px solid #c3
 <div class="meter">分词缓存<div class="bar"><i class="accent" style="width:_PCT_%"></i></div>_AFTER_ ms</div>
 <div class="muted">预热后各查询 500 次，不含网络和模型推理。</div></div></div>
 <hr><details><summary>查看实验口径和局限</summary><p>评测语料为原项目学习笔记，与上方工单样例分开。Hit@3 比较关键词基线和 TF-IDF 余弦检索。性能实验单独比较业务关键词检索的缓存前后表现，每题执行 10 次，按最近秩计算 P95。50 题的前三条及分数完全一致。结果仅反映本机小样本，未测试线上并发容量。</p></details></div>
-<footer><span>个人项目 · 虚构流程 · 本地提取模式样例 · 无真实客户信息</span><a href="https://github.com/folklorep/llm-agent-lite">查看项目源码 ↗</a></footer></main>
+<footer><span>个人项目 · 虚构流程 · 本地提取模式样例 · 无真实客户信息</span><a id="lab-link" href="routing_lab.html">分流对照实验 ↗</a><a href="https://github.com/folklorep/llm-agent-lite">查看项目源码 ↗</a></footer></main>
 <script>
 const data=_EXAMPLES_;
 const el=id=>document.getElementById(id);
-const labels={local_extract:"原文提取",weak_evidence:"检索依据不足",out_of_scope:"涉及结果或时效承诺",multiple_intents:"多个意图需拆分",exception_request:"否定、撤销或操作异常",intent_mismatch:"问题与首条依据不匹配",verified_extract:"模型引文已核验",model_error:"模型异常",unverified_quote:"引文未通过"};
+if(location.protocol!=="file:") document.getElementById("lab-link").href="/compare";
+const labels={delete_not_explicit:"未明确要求删除未提交草稿",wrong_state:"当前状态不适用",unsupported_detail:"资料没有覆盖该细节",operation_conflict:"请求操作与流程冲突",unsupported_operation:"未识别到流程支持的操作",local_extract:"原文提取",weak_evidence:"检索依据不足",out_of_scope:"涉及结果或时效承诺",multiple_intents:"多个意图需拆分",exception_request:"否定、撤销或操作异常",intent_mismatch:"问题与首条依据不匹配",verified_extract:"模型引文已核验",model_error:"模型异常",unverified_quote:"引文未通过"};
 function node(tag,text,cls){
  const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;
 }

@@ -11,6 +11,7 @@ from langchain_core.runnables import RunnableLambda, RunnableBranch
 from pydantic import BaseModel, ConfigDict, Field
 
 from vector_store import VectorStore
+from action_policy import ACTIONS, VERSION, action_reason
 
 HERE = Path(__file__).parent
 DOCS = json.loads((HERE / "procedures.json").read_text(encoding="utf8"))
@@ -55,7 +56,8 @@ EXCEPTION = re.compile(
 )
 
 
-def review_reason(x):
+def topic_reason(x):
+    """Topic-only routing from 4fb1746, kept for controlled comparisons."""
     q = x["question"]
     if re.search(REVIEW, q, re.I):
         return "out_of_scope"
@@ -71,6 +73,24 @@ def review_reason(x):
     return None
 
 
+def review_reason(x):
+    return topic_reason(x) or action_reason(x["question"], x["hits"][0]["id"])
+
+
+def compare_routes(question):
+    """Read-only simulation. Never call a model, create a ticket or return a draft."""
+    x = lookup({"question": question})
+    best = x["hits"][0]["id"] if x["hits"] else None
+
+    def decision(reason):
+        return {"status": "review" if reason else "draft",
+                "source": None if reason else best, "reason": reason or "local_extract"}
+
+    return {"policy": VERSION, "topic": best, "score": x["score"], "margin": x["margin"],
+            "action": ACTIONS.get(best, ("—",))[0], "before": decision(topic_reason(x)),
+            "after": decision(review_reason(x))}
+
+
 def classify(x):
     return {**x, "routing_reason": review_reason(x)}
 
@@ -82,7 +102,7 @@ def handoff(x, reason="weak_evidence"):
 
 
 def evidence(x):
-    return {"margin": x["margin"], "candidates": [
+    return {"policy": VERSION, "margin": x["margin"], "candidates": [
         {"id": row["id"], "title": row["title"], "score": row["score"]}
         for row in x["hits"]]}
 
@@ -115,6 +135,11 @@ def workflow(client=None):
         RunnableLambda(compose)))
 
 
+class Preview(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    question: str = Field(min_length=2, max_length=350)
+
+
 class Resolution(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     note: str = Field(min_length=1, max_length=500)
@@ -122,12 +147,21 @@ class Resolution(BaseModel):
 
 def create_app(database, client=None):
     chain = workflow(client)
-    app = FastAPI(title="Service Desk / 双语工单助手", version="1.1.0")
     store = TicketStore(database)
+
+    app = FastAPI(title="Service Desk / 双语工单助手", version="1.2.0")
 
     @app.get("/", response_class=HTMLResponse)
     def home():
         return (HERE / "desk.html").read_text(encoding="utf8")
+
+    @app.get("/compare", response_class=HTMLResponse)
+    def lab():
+        return (HERE / "routing_lab.html").read_text(encoding="utf8")
+
+    @app.post("/v1/preview")
+    def preview(req: Preview):
+        return compare_routes(req.question)
 
     @app.get("/health")
     def health():
@@ -159,10 +193,12 @@ if __name__ == "__main__":
     import argparse
     import uvicorn
     parser = argparse.ArgumentParser()
+    parser.add_argument("--database", type=Path, default=HERE / "tickets.db")
+    parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--model", action="store_true", help="Opt into the external model adapter")
     flags = parser.parse_args()
     model = None
     if flags.model:
         from llm_client import LLMClient
         model = LLMClient()
-    uvicorn.run(create_app(HERE / "tickets.db", model), host="127.0.0.1", port=8765)
+    uvicorn.run(create_app(flags.database, model), host=flags.host, port=8765)

@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!requirements-desk.txt
+!action_policy.py
+!desk.py
+!ticket_store.py
+!vector_store.py
+!eval_retrieval.py
+!chunker.py
+!procedures.json
+!desk.html
+!routing_lab.html
