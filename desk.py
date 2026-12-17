@@ -11,6 +11,7 @@ from langchain_core.runnables import RunnableLambda, RunnableBranch
 from pydantic import BaseModel, ConfigDict, Field
 
 from vector_store import VectorStore
+import grounded
 from action_policy import ACTIONS, VERSION, action_reason
 
 HERE = Path(__file__).parent
@@ -145,11 +146,13 @@ class Resolution(BaseModel):
     note: str = Field(min_length=1, max_length=500)
 
 
-def create_app(database, client=None):
+def create_app(database, client=None, *, reader=None):
     chain = workflow(client)
     store = TicketStore(database)
 
     app = FastAPI(title="Service Desk / 双语工单助手", version="1.2.0")
+
+    app.include_router(grounded.routes(lambda q: classify(lookup({"question": q})), reader))
 
     @app.get("/", response_class=HTMLResponse)
     def home():
@@ -196,9 +199,10 @@ if __name__ == "__main__":
     parser.add_argument("--database", type=Path, default=HERE / "tickets.db")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--model", action="store_true", help="Opt into the external model adapter")
+    parser.add_argument("--evidence", action="store_true", help="Read reviewed excerpts from local doc-ingest")
     flags = parser.parse_args()
     model = None
     if flags.model:
         from llm_client import LLMClient
         model = LLMClient()
-    uvicorn.run(create_app(flags.database, model), host=flags.host, port=8765)
+    uvicorn.run(create_app(flags.database, model, reader=grounded.local_read if flags.evidence else None), host=flags.host, port=8765)

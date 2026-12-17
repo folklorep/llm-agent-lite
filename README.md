@@ -4,6 +4,12 @@
 
 **[双语工单助手与运行指南](SERVICE_DESK.md) · [工作流代码](desk.py) · [接口测试](test_desk.py) · [检索实验数据](results/bench.json)**
 
+## 手册换版后，旧回复还能用吗？
+
+[版本核验与联调步骤](EVIDENCE.md) · [预览接口](grounded.py) · [跨服务实验](https://github.com/folklorep/doc-ingest/blob/main/EVIDENCE.md)
+
+将工单助手与异步文档服务连接。回复预览附修订号、PDF 页码和原文。手册换版、引用被改、资料撤回或文档服务不可用时，核验接口返回人工复核。可用两份模拟 PDF 回放整个过程，无需 API Key。
+
 ## 当用户想保存草稿，助手却建议删除
 
 在六条虚构流程中，旧规则会把“怎么保存草稿？”匹配到删除步骤。新版在生成前核对请求的动作和状态。可直接打开离线对照页，或启动服务后在 `/compare` 输入新问题。
