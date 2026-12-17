@@ -86,12 +86,9 @@ class Config:
     MAX_HISTORY_TURNS: int = 20   # 滑动窗口：只保留最近 N 轮，控制 token 成本
 
     # ---------------- 检索相关 ----------------
-    # 检索模式：keyword / vector / rerank
-    #   keyword  只做关键词打分（默认）—— 快、免费、不调 API       实测 82%
-    #   vector   词袋向量 + TF-IDF + 余弦 —— 本地计算，仍免费      实测 88%
-    #   rerank   粗排 + LLM 精排 —— 最准，但每次多一次 API 调用    实测 92%
-    # 实测数据与实验过程见 README 的「RAG 检索优化」一节。
-    RETRIEVAL_MODE: str = _get("RETRIEVAL_MODE", "keyword")
+    # auto 在本地模型和依赖齐备时选择 hybrid，否则选择 keyword。
+    # 手动指定 keyword / vector / semantic / hybrid / rerank。仅 rerank 需要精排 API。
+    RETRIEVAL_MODE: str = _get("RETRIEVAL_MODE", "auto")
     RERANK_RECALL_N: int = int(_get("RERANK_RECALL_N", "20") or 20)
     RETRIEVAL_TOP_K: int = int(_get("RETRIEVAL_TOP_K", "3") or 3)
 

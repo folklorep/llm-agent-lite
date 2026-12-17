@@ -197,7 +197,7 @@ def bmi(height_m: float, weight_kg: float) -> str:
     name="search_knowledge",
     description=(
         "在本地知识库中检索资料。当用户的问题涉及算法笔记、学习资料等私有内容时使用。"
-        "如果检索结果为空，说明知识库里没有，不要编造。"
+        "仅根据能支持结论的内容作答，注明来源编号。证据不足时指出缺失的信息。"
     ),
     parameters={
         "type": "object",
@@ -206,13 +206,12 @@ def bmi(height_m: float, weight_kg: float) -> str:
     },
 )
 def search_knowledge(query: str) -> str:
-    # 一期：关键词匹配（占位）。二期换成向量检索：见 rag.py
     from rag import retrieve
 
     hits = retrieve(query, top_k=3)
     if not hits:
         return "知识库中没有找到相关内容。"
-    return "\n\n".join(f"[{i + 1}] {h['text']}" for i, h in enumerate(hits))
+    return "\n\n".join(f"[{i + 1}] {h['source']} · {h['tag']}\n{h['text']}" for i, h in enumerate(hits))
 
 
 @tool(

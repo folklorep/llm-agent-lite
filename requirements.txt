@@ -7,7 +7,4 @@ uvicorn>=0.27.0           # 跑 FastAPI 的 ASGI 服务器
 # ===== 可选依赖 =====
 # python-dotenv>=1.0.0    # config.py 有内置 .env 解析，不装也能跑
 
-# ===== 尚未使用（路线图上的下一步）=====
-# 用真实 embedding 替换词袋向量时需要（当前用 TF-IDF，无需额外依赖）
-# sentence-transformers>=2.2.0
-# chromadb>=0.4.0
+# 可选 BGE 语义检索见 requirements-semantic.txt 和 SEMANTIC.md。

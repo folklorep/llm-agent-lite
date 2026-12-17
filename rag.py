@@ -1,36 +1,12 @@
-"""检索层：接入切块 + 向量 + 精排的完整链路。
+"""Retrieval for the Agent. Only rerank uses a remote model for ranking.
 
-============================================================================
-接口契约（这是本模块最重要的设计，没变过）
-============================================================================
-    retrieve(query, top_k) -> list[{"text": str, "tag"/"heading": str, "score": float}]
-
-**对外接口固定，内部实现从"关键词匹配"换成了"切块 + 向量 + 可选精排"，
-但调用方（tools.py）一行都没改。** 这就是当初把这层单独拆出来的价值。
-
-面试点：这叫什么？→ 依赖倒置 / 策略模式。
-把「检索」抽象成一个契约，实现可以整体替换。
-
-============================================================================
-三级检索模式（config.RETRIEVAL_MODE）
-============================================================================
-    keyword  只做关键词打分。快、免费、不需要 API。默认。
-    vector   词袋向量 + TF-IDF + 余弦相似度。同样是本地计算，免费。
-    rerank   粗排（关键词召回 N 个）+ LLM 精排。最准，但每次多一次 API 调用。
-
-**为什么默认用 keyword 而不是最准的 rerank**：
-  检索是工具调用链路里的一环，每次工具调用都加一次 LLM 请求会让响应明显变慢，
-  而且在"知识库里没有答案"时纯属浪费。
-  实测数据（见 README 实验记录）：keyword 82% / vector 88% / rerank 92%。
-  **性能与成本的折中应该由使用者决定，所以做成配置项。**
-
-============================================================================
-语料来源
-============================================================================
-优先读 data/docs/*.md（长文档，走切块），
-没有时退回 data/knowledge.txt（短条目，兼容早期格式），
-再没有就用内置兜底 —— 保证 demo 在任何情况下都能跑起来。
+The semantic and hybrid modes load a verified encoder lazily. Auto selects
+hybrid when the local assets and packages are present, keyword otherwise.
+No model downloads are triggered by requests.
 """
+from contextlib import contextmanager
+from contextvars import ContextVar
+import bge_assets
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -118,7 +94,7 @@ def _tokenize(text: str) -> set:
     return words
 
 
-# ============================================================ 三种检索实现
+# ============================================================ 检索实现
 @lru_cache(maxsize=512)
 def _doc_tokens(text: str) -> frozenset:
     """Bounded, content-keyed cache. User queries are never cached."""
@@ -185,7 +161,7 @@ def _retrieve_vector(query: str, items: List[Dict], top_k: int) -> List[Dict]:
 def _retrieve_rerank(query: str, items: List[Dict], top_k: int) -> List[Dict]:
     """模式三：粗排召回 + LLM 精排。
 
-    注意：精准但每次多一次 API 调用。
+    候选多于 top_k 时会发起一次模型请求。
     精排失败时自动退回粗排结果 —— 不能让检索环节把整个工具调用搞崩。
     """
     from llm_client import LLMClient
@@ -224,23 +200,46 @@ _MODES = {
 }
 
 
-# ============================================================ 对外接口
-def retrieve(query: str, top_k: int = 3) -> List[Dict[str, Any]]:
-    """检索入口。实现由 config.RETRIEVAL_MODE 决定。
+_selection = ContextVar("retrieval_mode", default=None)
 
-    契约（始终不变）：
-        输入：query（问题）、top_k（要几条）
-        输出：[{"text": 正文, "tag": 来源标题, "score": 相关度分数}, ...]
-    """
-    fn = _MODES.get(getattr(config, "RETRIEVAL_MODE", "keyword"), _retrieve_keyword)
-    return fn(query, corpus(), top_k)
+
+def resolve_mode(mode=None):
+    mode = mode or _selection.get() or config.RETRIEVAL_MODE
+    if mode == "auto":
+        return "hybrid" if bge_assets.ready() else "keyword"
+    if mode in _MODES or mode in ("semantic", "hybrid"):
+        return mode
+    return "keyword"
+
+
+@contextmanager
+def use_mode(mode):
+    """Scope the selection to a single chat turn, including its tool calls."""
+    token = _selection.set(mode)
+    try:
+        yield
+    finally:
+        _selection.reset(token)
+
+
+def retrieve(query: str, top_k: int = 3, *, mode=None) -> List[Dict[str, Any]]:
+    """Return the original text, tag, source and score for each result."""
+    if top_k <= 0 or not query.strip():
+        return []
+    engine = resolve_mode(mode)
+    if engine in ("semantic", "hybrid"):
+        if not bge_assets.ready():
+            raise RuntimeError("请安装 requirements-semantic.txt 并运行 python bge_assets.py")
+        from semantic import get_index
+        return get_index(corpus()).search(query, top_k, hybrid=engine == "hybrid")
+    return _MODES[engine](query, corpus(), top_k)
 
 
 def stats() -> Dict[str, Any]:
     """给界面/调试用的统计信息。"""
     items = corpus()
     return {
-        "mode": getattr(config, "RETRIEVAL_MODE", "keyword"),
+        "mode": resolve_mode(),
         "chunks": len(items),
         "sources": sorted({i.get("source", "?") for i in items}),
         "total_chars": sum(len(i["text"]) for i in items),

@@ -10,7 +10,7 @@
   1. **工具调用轨迹默认展开** —— 核心卖点是"模型连续调用多个工具"，
      光看回答看不出来，必须让轨迹可见
   2. **提供示例问题按钮** —— 访客（HR / 面试官）不知道该问什么，给他几个
-  3. **检索模式可切换** —— 三种模式的命中率是我实测过的（82% / 88% / 92%），
+  3. **检索模式可切换** —— 本地模型就绪时可切换到 BGE 或混合检索，
      把开关放出来，访客可以自己对比"同一种问法，不同检索策略的差别"
   4. **防重复提交** —— pending 缓冲，避免同一次输入被处理多遍
 """
@@ -34,12 +34,14 @@ EXAMPLES = [
     "如何腌制四川泡菜？",       # 知识库里没有 → 展示防幻觉
 ]
 
-# 三种检索模式（命中率是实测数据，见 README 的「RAG 检索优化」一节）
 RETRIEVAL_MODES = {
-    "keyword": "关键词匹配（快、免费）— 实测 82%",
-    "vector": "向量检索（本地计算）— 实测 88%",
-    "rerank": "精排（多一次 API 调用）— 实测 92%",
+    "keyword": "关键词",
+    "vector": "TF-IDF",
+    "rerank": "关键词 + LLM 精排（可能额外调用 API）",
 }
+if rag.bge_assets.ready():
+    RETRIEVAL_MODES.update({"semantic": "BGE 语义检索", "hybrid": "BGE + TF-IDF 混合检索"})
+default_mode = rag.resolve_mode()
 
 
 # ------------------------------------------------------------------ 侧边栏
@@ -55,13 +57,12 @@ with st.sidebar:
         "检索模式",
         options=list(RETRIEVAL_MODES.keys()),
         format_func=lambda k: RETRIEVAL_MODES[k],
-        index=list(RETRIEVAL_MODES).index(getattr(config, "RETRIEVAL_MODE", "keyword"))
-        if getattr(config, "RETRIEVAL_MODE", "keyword") in RETRIEVAL_MODES else 0,
+        index=list(RETRIEVAL_MODES).index(default_mode) if default_mode in RETRIEVAL_MODES else 0,
         key="retrieval_mode",
-        help="切不同的模式问同一个问题，可以看到检索结果的差别。"
-             "命中率是我用 50 题测试集实测的。",
+        help="仅影响本轮会话的知识库工具。回答生成仍需要配置大模型。",
     )
-    config.RETRIEVAL_MODE = chosen
+    if "hybrid" not in RETRIEVAL_MODES:
+        st.caption("本地 BGE 未就绪。安装 requirements-semantic.txt 并运行 python bge_assets.py 可开启语义和混合检索。")
 
     st.toggle("显示工具调用轨迹", value=True, key="show_trace")
 
@@ -86,9 +87,9 @@ with st.sidebar:
         "**① 多工具自动循环**：模型可以先算一步、看结果、再决定下一步。\n\n"
         "第 2 条示例就是演示这个 —— 它会连续调用「计算器」和「平方根」。\n\n"
         "**② 检索增强（RAG）**：知识库是我的学习笔记，按标题切块后检索。\n\n"
-        "第 5 条示例问的是知识库里**没有**的内容 —— 它会如实说不知道（防幻觉）。\n\n"
+        "第 5 条示例问的是知识库里**没有**的内容 —— 可以观察模型如何处理证据不足。\n\n"
         "**③ 检索策略可切换**：上面那个「检索模式」下拉框，"
-        "三种模式的命中率都是我用 50 题测试集实测的。"
+        "可以对比不同检索方式返回的来源。"
     )
 
 
@@ -177,7 +178,7 @@ if typed:
 # 一次只处理一个；处理完立刻从队列移除，保证同一条输入不会被处理两次
 while st.session_state.pending_prompts:
     prompt = st.session_state.pending_prompts.pop(0)
-    used_mode = getattr(config, "RETRIEVAL_MODE", "keyword")
+    used_mode = chosen
 
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
@@ -187,7 +188,8 @@ while st.session_state.pending_prompts:
         st.caption(f"检索模式：`{used_mode}`")
         with st.spinner("思考中…"):
             try:
-                answer = agent.chat(prompt)
+                with rag.use_mode(used_mode):
+                    answer = agent.chat(prompt)
                 trace = list(agent.trace)
             except Exception as e:  # noqa: BLE001 —— 界面兜底，不把 traceback 甩给用户
                 # 只显示异常类型和简短信息，绝不打印任何携带 API key 的对象

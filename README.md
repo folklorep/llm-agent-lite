@@ -4,6 +4,14 @@
 
 **[双语工单助手与运行指南](SERVICE_DESK.md) · [工作流代码](desk.py) · [接口测试](test_desk.py) · [检索实验数据](results/bench.json)**
 
+## 本地语义检索 · Retrieval Lab
+
+用同一组 50 道题比较关键词、TF-IDF、BGE 与混合排序。相较 TF-IDF，混合检索首条命中从 **31/50 提升到 38/50**，前三条命中从 **44/50 提升到 46/50**。另外 12 道无答案问题中有 3 道误召回。指标按标注词匹配，衡量检索表现。
+
+**[安装与复现](SEMANTIC.md) · [离线回放页](semantic_lab.html) · [逐题排名](results/semantic.json) · [核心实现](semantic.py)**
+
+下载后双击 `semantic_lab.html` 查看 Q28 找回和 Q48 退步的原因。安装本地模型后运行 `python semantic_eval.py --interactive`，可用自己的问题实时比较，无需生成模型密钥。
+
 ## 双语工单助手 · Bilingual Service Desk
 
 | 用户问题 | 处理结果 | 依据 |
@@ -55,7 +63,7 @@ python desk.py
 | 系统人设 | `system` prompt 定义角色与行为边界 |
 | 工具调用 | Function Calling，模型返回结构化 `tool_calls`，由本地代码真实执行 |
 | **多工具自动循环** | 模型可连续调用多个工具，并根据中间结果决定下一步（带轮次上限保护）|
-| **可评测的 RAG** | 三种检索模式（82% / 88% / 92%），有 50 题测试集与量化实验记录 ↓ |
+| **可评测的 RAG** | 关键词、TF-IDF、BGE、混合检索与可选 LLM 精排，附 50 题评测和库外样例 |
 | **MCP 服务器** | 工具按 MCP 协议暴露，任何 MCP 客户端（Claude Desktop / Cursor）可直接调用 |
 | **会话持久化** | 历史存 SQLite，服务重启后不丢；表设计为「独立列 + JSON 快照」混合方案 ↓ |
 | 异常兜底 | API 错误、非法 JSON 参数、工具内部异常均被捕获并回传给模型 |
@@ -72,7 +80,7 @@ mcp_server.py    MCP 服务器（手写 JSON-RPC 2.0，把工具按协议暴露�
         ├── llm_client.py  协议层：HTTP 请求、tool_calls 解析、流式输出
         ├── tools.py       工具层：注册表 + Schema + 执行分发
         ├── storage.py     存储层：SQLite 会话持久化（表设计 / 索引 / 参数化查询）
-        └── rag.py         检索层：三种模式（keyword / vector / rerank）
+        └── rag.py         检索层：keyword / vector / semantic / hybrid / rerank
               ├── chunker.py       切块：按 Markdown 标题切，带上下文
               └── vector_store.py  向量库：词袋 + TF-IDF + 余弦相似度
                     └── data/docs/*.md  语料（切块后 35 块 / 1.9 万字）
@@ -251,12 +259,12 @@ def __init__(self, ..., on_turn_end=None):
 - **语料**：`data/docs/学习笔记.md`（3.1 万字），按标题切成 **35 块**，平均 496 字
 - **测试集**：`data/eval_questions.txt`，**50 题**（17 题原词问 + 33 题同义改写问）
 - **质检**：`validate_eval.py` 三道检查（关键词是否在语料里 / 是否太泛 / 答案块排第几）
-- **指标**：命中率@3（正确答案出现在返回的前 3 条里）
+- **指标**：Hit@3（前三条中至少一条含标注词）
 
 > **为什么要分"原词/改写"两组**：原词题（问法和语料用词一样）关键词检索也能命中；
 > 改写题才是关键词检索的弱点。**不分组的评测证明不了任何事。**
 
-### 最终结果（50 题）
+### 早期 LLM 精排实验（50 题）
 
 | 方案 | 总命中率 | 原词 | 改写 |
 |---|---|---|---|
@@ -286,8 +294,7 @@ def __init__(self, ..., on_turn_end=None):
 
 词袋向量 + TF-IDF + 余弦相似度做到 88%（+6 分），主要收益来自改写题。
 但**它仍不是语义匹配** —— 词完全不重合时一样失败。
-真正的语义 embedding 本项目暂时用不了：DeepSeek API 无 embedding 接口
-（实测 `/embeddings` 返回 404），本地跑 sentence-transformers 要下 2GB+ PyTorch。
+后续用 ONNX Runtime 加载本地 BGE，单路 43/50，融合后 46/50。[查看新版实验](SEMANTIC.md)
 
 **③ "瓶颈在打分公式" —— 被证伪**
 
@@ -401,7 +408,7 @@ echo {"jsonrpc":"2.0","id":1,"method":"tools/list"} | python mcp_server.py
 - [x] **P7 MCP 服务器**：手写 JSON-RPC 2.0，工具可被外部 MCP 客户端调用
 - [x] **P9 会话持久化**：内存字典 → SQLite，重启不丢（见上节）
 - [x] P6 测试（7 个文件，134 断言，全部正常退出）
-- [ ] P3-续 用真实 embedding 模型替换词袋向量（需要可用的 embedding API）
+- [x] P3-续 本地 BGE 语义检索、TF-IDF 排名融合与逐题评测
 - [ ] P10 容器化（Dockerfile）—— 当前开发环境未安装 Docker，暂未做
 - [ ] P8 自主检索循环（检索 → 模型判断资料是否够 → 不够就改写查询再检索）
 - [ ] P6-续 迁移到 pytest + GitHub Actions

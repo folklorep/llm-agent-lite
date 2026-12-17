@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>检索对照实验 · LLM Agent Lite</title>
+<style>
+:root{--ink:#182c36;--muted:#506672;--teal:#006c60;--pale:#dff4ec;--line:#dbe4e3;--orange:#a1431a;--base:#f3f6f5}
+*{box-sizing:border-box}body{margin:0;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;background:var(--base);color:var(--ink)}
+main,header>div{width:min(1160px,92%);margin:auto}header{background:#102e39;color:white}
+.flex,header>div,.tabs,.row,.legend,.ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{height:60px}header b{letter-spacing:.2px;font-size:16px}header small{color:#bdd0d6;font-size:13px}
+.logo{display:grid;grid-template-columns:repeat(3,6px);gap:3px;align-items:end}.logo i{background:#81e1bf;height:10px;border-radius:2px}.logo i+i{height:17px}.logo i+i+i{height:24px}
+header .pill{margin-left:auto;color:#aef5da;font-size:12px}.pill:before{content:"";display:inline-block;background:#75e6ae;width:7px;height:7px;border-radius:50%;margin-right:7px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,33px);letter-spacing:-.5px;line-height:1.3}h2{font-size:19px}h3{font-size:16px}p,small{color:var(--muted)}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #409f9d;outline-offset:1px}
+button{background:none;border:0;border-radius:6px;padding:6px 12px}button:hover{background:#edf4f2}
+.intro{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:18px;margin:30px 0 20px}.intro p{margin-top:7px}
+.tabs{gap:4px;border-bottom:1px solid var(--line)}.tabs button{color:var(--muted);border-bottom:3px solid transparent;border-radius:0;font-weight:600;padding:9px 12px}
+.tabs [aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.ctrl{justify-content:space-between;margin:20px 0 12px}.group{display:flex;gap:2px;flex-wrap:wrap}.group button{padding:5px 11px;color:#38535c;font-size:13px}
+.group [aria-pressed=true]{background:#174553;color:white}.legend{font-size:12px;color:var(--muted);gap:14px}.legend i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.paper{border:1px solid var(--line);background:white;border-radius:13px}
+.card{padding:16px 18px}.card strong{font:600 32px/1.7 "Segoe UI",sans-serif;letter-spacing:-1px}.card b{font-size:14px}.card small{font-size:13px}.card:last-child{border:1.5px solid #389885;background:#f5fefb}
+.card:last-child strong,.card:last-child b{color:var(--teal)}.row{justify-content:space-between;gap:4px}.meter{display:flex;gap:2px;margin-bottom:11px}.meter span{height:12px;border-radius:2px;flex:1}
+.r1{background:#087766}.r2{background:#7fc8b4}.r0{background:#e0e7e8}.num{font-variant-numeric:tabular-nums}
+.callout{margin-top:13px;padding:12px 16px;border-radius:9px;color:#194d48;background:#e1efeb;line-height:1.8}.hint{font-size:13px}
+.paper{overflow:hidden}.bar{padding:16px 20px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:31% minmax(0,1fr)}aside{border-right:1px solid var(--line);background:#fafcfc}.search{padding:12px 14px;border-bottom:1px solid var(--line)}
+input[type=search],select{padding:7px 10px;border-radius:7px;border:1px solid #cfdcda;background:white;color:var(--ink);width:100%}
+#questions{height:348px;overflow-y:auto}#questions button{border-radius:0;text-align:left;padding:12px 15px;width:100%;border-left:3px solid transparent;display:flex;gap:10px;font-size:13px;border-bottom:1px solid #e6efed;align-items:baseline}
+#questions [aria-pressed=true]{border-left-color:var(--teal);color:#005c52;background:var(--pale);font-weight:600}.qid{font:12px Consolas,monospace;color:var(--muted)}
+#detail{padding:20px 22px}#detail h3{font-size:18px;line-height:1.6;margin:5px 0 7px}.flag{font-size:12px;padding:3px 8px;background:var(--pale);border-radius:5px;color:var(--teal);font-weight:600}
+.bad{color:var(--orange);background:#fcf0e8}.gray{background:#edf2f5;color:#405866}#detail p{font-size:13px;margin:5px 0 14px}
+.result{display:grid;grid-template-columns:95px repeat(3,minmax(0,1fr));align-items:stretch;gap:6px;margin:6px 0;font-size:13px}
+.result>div{display:flex;align-items:center;gap:6px;padding:9px;background:#f4f6f7;border-radius:6px;min-height:49px}.result>div.yes{background:var(--pale);color:#005b50;font-weight:600}
+.result>div span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.result>b{align-self:center;font-size:13px}.result em{font:12px Consolas,monospace;color:var(--muted)}
+details{font-size:13px;margin-top:12px}summary{cursor:pointer;color:var(--teal)}#empty{padding:18px}footer{padding:22px 0 35px;color:var(--muted);font-size:13px}
+#probes{margin-top:24px}#probes .paper{padding:22px}#probes input{accent-color:var(--teal);vertical-align:middle;width:min(240px,60vw)}
+#scores>div{display:grid;grid-template-columns:minmax(0,1fr) 32% 60px 86px;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
+#scores i{display:block;border-radius:5px;background:#e9efef;height:9px;position:relative}#scores i:after{content:"";position:absolute;left:var(--x);top:-4px;height:17px;width:2px;background:#172f3f}#scores b{display:block;height:100%;background:#55b39f;border-radius:5px}
+#scores .over b{background:#e7a882}#scores strong{text-align:center}#scores{margin-top:16px}#probes output{font-weight:700;color:var(--teal)}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}#questions{height:138px}}
+@media(max-width:600px){header small{display:none}.intro{margin:20px 0 12px}.intro p{font-size:13px}.grid{gap:7px}.card{padding:10px}.card b,.card small{font-size:12px}.card strong{font-size:25px}.meter{gap:1px}.meter span{height:9px}.result{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0}.result>b{grid-column:1/-1}.result>div{padding:6px 4px;font-size:12px;gap:3px}#detail,.bar,#probes .paper{padding:13px}.group button{padding:5px 7px}.hint{font-size:12px}#scores>div{grid-template-columns:minmax(0,1fr) 50px 76px;font-size:12px;gap:7px}#scores i{display:none}.legend{gap:10px}.tabs button{padding:7px}.ctrl{margin:14px 0 10px}}
+</style></head>
+<body>
+<header><div><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><b>LLM Agent Lite</b><small> / &nbsp; Retrieval Lab</small><span class="pill">离线实验回放</span></div></header>
+<main>
+<div class="intro"><div><h1>检索对照实验</h1><p id="subtitle"></p></div>
+<nav class="tabs" id="tabs" aria-label="实验类型"><button aria-pressed="true">库内检索</button><button aria-pressed="false">库外问题</button></nav></div>
+<section id="inside">
+<div class="ctrl"><div class="group" id="kinds" aria-label="评测分组"></div><div class="legend"><span><i class="r1"></i>首条命中</span><span><i class="r2"></i>第 2–3 条命中</span><span><i class="r0"></i>未命中</span></div></div>
+<div id="cards" class="grid"></div><p id="delta" class="callout"></p>
+<div class="ctrl"><h2>逐题复盘</h2><span class="hint">与 TF-IDF 对比，查看混合检索改变了哪些结果。</span></div>
+<div class="paper">
+<div class="bar"><div class="group" id="filters" aria-label="筛选问题"></div><span class="hint" id="count" aria-live="polite"></span></div>
+<div class="split"><aside><div class="search"><input id="query" type="search" aria-label="搜索已评测题目" placeholder="筛选题目或标注词"></div><div id="questions"></div></aside><div id="detail" aria-live="polite"></div></div></div>
+</section>
+<section id="probes" hidden><div class="paper"><h2>哪些无答案问题会收到检索结果？</h2>
+<p>按最高语义余弦值筛选。拖动阈值查看这组样例中的变化，页面不会修改实际配置。</p>
+<div class="ctrl"><label>阈值 &nbsp;<input id="cut" type="range" min="0" max="0.8" step="0.01"> <output id="val"></output></label><button id="reset">恢复实验值</button></div>
+<p class="callout" id="rejected" aria-live="polite"></p><div id="scores"></div></div></section>
+<footer id="method"></footer></main>
+<script id="report" type="application/json">__REPORT__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), D=JSON.parse($("report").textContent);
+const modes={keyword:"关键词",vector:"TF-IDF",semantic:"BGE 语义",hybrid:"混合检索"};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rank=(q,m)=>q.runs[m].rank;
+const win=q=>rank(q,"hybrid")&&!rank(q,"vector"), loss=q=>!rank(q,"hybrid")&&rank(q,"vector");
+const filters={"全部":()=>true,"新找回":win,"新漏掉":loss,"混合未命中":q=>!rank(q,"hybrid")};
+let kind="全部",filter="全部",current=(D.rows.find(q=>q.id===28&&win(q))||D.rows[0]).id;
+function choices(id,items,active,select){
+  const buttons=Object.entries(items).map(([key,label])=>{
+    const b=document.createElement("button"); b.textContent=label;
+    b.setAttribute("aria-pressed",key===active);b.onclick=()=>{select(key);const next=[...$(id).children].find(x=>x.getAttribute("aria-pressed")==="true");if(next)next.focus()};return b;
+  });$(id).replaceChildren(...buttons);
+}
+const group=()=>D.rows.filter(q=>kind==="全部"||q.kind===kind);
+function render(){
+  choices("kinds",Object.fromEntries(Object.entries(D.summary).map(([k,v])=>[k,k+" "+v.vector.total])),kind,k=>{kind=k;filter="全部";$("query").value="";render()});
+  const rows=group(),s=D.summary[kind];
+  $("cards").innerHTML=Object.entries(modes).map(([m,label])=>{
+    const metrics=s[m], rate=100*metrics.hit3/rows.length;
+    const ticks=rows.map(q=>'<span title="Q'+q.id+' · '+(rank(q,m)||"未命中")+'" class="r'+Math.min(2,rank(q,m))+'"></span>').join("");
+    return '<div class="card"><div class="row"><b>'+label+'</b><small>Hit@3</small></div><div class="row"><strong>'+Number(rate.toFixed(1))+'%</strong><small>'+metrics.hit3+' / '+rows.length+' 题</small></div><div class="meter">'+ticks+'</div><div class="row"><small>首条 '+metrics.hit1+' 题</small><small class="num">MRR@3 '+metrics.mrr3.toFixed(3)+'</small></div></div>';
+  }).join("");
+  $("delta").textContent="混合检索相较 TF-IDF 新找回 "+rows.filter(win).length+" 题，新增漏检 "+rows.filter(loss).length+" 题。首条命中 "+s.hybrid.hit1+" 题，TF-IDF 首条命中 "+s.vector.hit1+" 题。";
+  list();
+}
+function list(){
+  const rows=group(),needle=$("query").value.trim().toLowerCase();
+  choices("filters",Object.fromEntries(Object.entries(filters).map(([k,fn])=>[k,k+" "+rows.filter(fn).length])),filter,k=>{filter=k;$("query").value="";list()});
+  const shown=rows.filter(filters[filter]).filter(q=>(q.question+q.keyword).toLowerCase().includes(needle));
+  $("count").textContent="显示 "+shown.length+" / "+rows.length+" 题";
+  if(!shown.some(q=>q.id===current))current=shown[0]?.id;
+  const buttons=shown.map(q=>{
+    const b=document.createElement("button");b.dataset.id=q.id;
+    b.innerHTML='<span class="qid">Q'+String(q.id).padStart(2,"0")+'</span><span>'+esc(q.question)+'</span>';
+    b.onclick=()=>{current=q.id;detail(q)};return b;
+  });
+  $("questions").replaceChildren(...buttons);
+  if(shown.length){
+    detail(shown.find(q=>q.id===current));
+    const chosen=$("questions").querySelector('[aria-pressed=true]');
+    $("questions").scrollTop=chosen.offsetTop-$("questions").firstChild.offsetTop;
+  }else $("detail").innerHTML='<p id="empty">没有符合条件的题目。试试其他关键词或筛选条件。</p>';
+}
+function detail(q){
+  for(const b of $("questions").children)b.setAttribute("aria-pressed",Number(b.dataset.id)===q.id);
+  const target=q.eligible,found=rank(q,"hybrid"),status=win(q)?"混合新找回":loss(q)?"混合新漏掉":found?"两者均命中":"两者均未命中";
+  let html='<div class="row"><span class="qid">Q'+String(q.id).padStart(2,"0")+' / '+esc(q.kind)+'</span><span class="flag '+(found?"":"bad")+'">'+status+'</span></div>';
+  html+='<h3>'+esc(q.question)+'</h3><p>标注词 <b>'+esc(q.keyword)+'</b> 出现在 '+target.length+' 个原文块中。绿色标明含该词的结果。</p>';
+  for(const [m,label] of Object.entries(modes)){
+    html+='<div class="result"><b>'+label+'</b>';
+    for(let i=0;i<3;i++){
+      const id=q.runs[m].ids[i], name=id?D.passages[id-1]:"无返回";
+      html+='<div class="'+(target.includes(id)?"yes":"")+'" title="'+esc(name)+'"><em>'+(i+1)+'</em><span>'+esc(name)+'</span></div>';
+    }html+="</div>";
+  }
+  const actual=target.map(id=>esc(D.passages[id-1])).join("、");
+  html+='<details><summary>查看两路排名与标注来源</summary><p>标注所在章节为 '+actual+'。</p>';
+  q.runs.hybrid.ranks.forEach((r,i)=>{html+="<p>第 "+(i+1)+" 条 · TF-IDF #"+(r.tfidf||"—")+" / BGE #"+(r.semantic||"—")+" · "+esc(D.passages[q.runs.hybrid.ids[i]-1])+"</p>"});
+  $("detail").innerHTML=html+'<p>每路取前 '+D.parameters.depth+' 条，累加 1 / ('+D.parameters.rrf_k+' + 名次)。未入选的一路不计分。</p></details>';
+}
+function threshold(){
+  const x=Number($("cut").value),n=D.probes.filter(p=>p.cosine<x).length;
+  $("val").textContent=x.toFixed(2);
+  $("rejected").textContent="拦截 "+n+" / "+D.probes.length+" 题，仍有 "+(D.probes.length-n)+" 题返回资料。提高阈值也可能漏掉库内问题，此处仅回放库外样例。";
+  $("scores").innerHTML=D.probes.map(p=>{
+    const pass=p.cosine>=x;
+    return '<div class="'+(pass?"over":"")+'"><span>'+esc(p.question)+'</span><i style="--x:'+x*100+'%"><b style="width:'+Math.max(0,p.cosine*100)+'%"></b></i><span class="num">'+p.cosine.toFixed(3)+'</span><strong class="flag '+(pass?"bad":"")+'">'+(pass?"误召回":"已拦截")+'</strong></div>';
+  }).join("");
+}
+$("subtitle").textContent=D.passages.length+" 个笔记块 · "+D.windows+" 个编码窗口 · "+D.rows.length+" 道库内题 · "+D.probes.length+" 道库外题";
+$("method").textContent="每格代表一道题。Hit@3 统计前三条中含标注词的题目比例，MRR@3 取首次命中名次的倒数均值，漏检计 0。标注词可能出现在多个章节。所有数字仅描述该题集的检索表现，未评估生成答案。";
+$("query").oninput=list;$("cut").oninput=threshold;
+$("reset").onclick=()=>{$("cut").value=D.parameters.min_cosine;threshold()};
+[...$("tabs").children].forEach((b,i)=>b.onclick=()=>{
+  for(const el of $("tabs").children)el.setAttribute("aria-pressed",el===b);
+  $("inside").hidden=i===1;$("probes").hidden=i===0;$("method").hidden=i===1;
+});
+$("reset").click(); render();
+</script></body></html>

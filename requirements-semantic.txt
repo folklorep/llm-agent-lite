@@ -1,0 +1,5 @@
+# Tested on Python 3.12, Windows x64. CPU only.
+numpy>=1.26,<3
+onnxruntime==1.23.2
+tokenizers==0.22.1
+requests>=2.31,<3

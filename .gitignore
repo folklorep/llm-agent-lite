@@ -33,3 +33,8 @@ data/*.db
 *.db-journal
 .env.local
 .pytest_cache/
+
+# Local retrieval artifacts
+.models/
+.semantic-cache/
+.offline-runtime/
