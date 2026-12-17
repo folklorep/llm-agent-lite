@@ -92,8 +92,8 @@ def compare_routes(question):
             "after": decision(review_reason(x))}
 
 
-def classify(x):
-    return {**x, "routing_reason": review_reason(x)}
+def classify(x, route=review_reason):
+    return {**x, "routing_reason": route(x)}
 
 
 def handoff(x, reason="weak_evidence"):
@@ -108,7 +108,7 @@ def evidence(x):
         for row in x["hits"]]}
 
 
-def workflow(client=None):
+def workflow(client=None, *, route=review_reason):
     def compose(x):
         row = x["hits"][0]
         quote = row[x["language"]]
@@ -130,7 +130,7 @@ def workflow(client=None):
                     source=dict(id=row["id"], title=row["title"], quote=quote),
                     score=x["score"], draft=draft)
 
-    return (RunnableLambda(lookup) | RunnableLambda(classify) | RunnableBranch(
+    return (RunnableLambda(lookup) | RunnableLambda(lambda x: classify(x, route)) | RunnableBranch(
         (lambda x: x["routing_reason"] is not None,
          lambda x: handoff(x, x["routing_reason"])),
         RunnableLambda(compose)))

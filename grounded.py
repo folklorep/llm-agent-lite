@@ -1,7 +1,7 @@
 """Optional, read-only drafts backed by reviewed doc-ingest publications."""
 from typing import Callable
 import httpx
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 
@@ -39,10 +39,10 @@ def review(reason):
     return {"status": "review", "reason": reason, "source": None, "draft": None}
 
 
-def routes(classify: Callable, reader: Callable | None):
+def routes(classify: Callable, reader: Callable | None, *, scoped=False):
     api = APIRouter(prefix="/v1/grounded", tags=["evidence preview"])
 
-    def resolve(q, prior=None):
+    def resolve(q, request, prior=None):
         routed = classify(q)
         if routed["routing_reason"]:
             return review(routed["routing_reason"])
@@ -50,7 +50,15 @@ def routes(classify: Callable, reader: Callable | None):
         if reader is None:
             return review("reader_disabled")
         try:
-            response = reader(topic)
+            if scoped:
+                auth = request.headers.getlist("authorization")
+                if len(auth) != 1 or not auth[0].isascii() or not auth[0].startswith("Bearer "):
+                    return review("evidence_unavailable")
+                response = reader(topic, auth[0])
+                if response.headers.get("X-Content-Scope") != "workspace":
+                    return review("evidence_unavailable")
+            else:
+                response = reader(topic)
             if response.status_code != 200:
                 return review({404: "unpublished", 410: "withdrawn", 409: "index_changed"}.get(
                     response.status_code, "evidence_unavailable"))
@@ -70,11 +78,11 @@ def routes(classify: Callable, reader: Callable | None):
                 "draft": latest.quote, "reason": "current_excerpt"}
 
     @api.post("/preview")
-    def preview(item: Question):
-        return resolve(item.question)
+    def preview(item: Question, request: Request):
+        return resolve(item.question, request)
 
     @api.post("/check")
-    def check(item: Recheck):
-        return resolve(item.question, item)
+    def check(item: Recheck, request: Request):
+        return resolve(item.question, request, item)
 
     return api

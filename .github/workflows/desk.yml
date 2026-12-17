@@ -24,7 +24,7 @@ jobs:
         run: python -m pip install -r requirements-desk.txt numpy
       - name: Check workflow, storage and offline routing
         run: |
-          python -m unittest test_desk test_workflow test_routing test_semantic test_grounded
+          python -m unittest test_desk test_workflow test_routing test_semantic test_grounded test_meter test_scoped
           python routing_eval.py
           python render_demo.py
           git diff --exit-code -- desk.html results/cases.json

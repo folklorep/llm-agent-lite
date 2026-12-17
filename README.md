@@ -1,5 +1,9 @@
 # LLM Agent Lite
 
+**[工单调用成本与质量对照](COST.md) · [计量实现](meter.py) · [工作区预览接口](scoped.py)**
+
+在 56 条中英文自建用例上对比两种分流策略，模型替身调用从 49 次降至 26 次，正确草稿保持 26 条。运行 `python cost_eval.py` 可复现，默认不需要密钥。
+
 用 Python 实现工具调用、多轮会话和知识库检索。双语工单助手复用项目的 TF-IDF 检索模块，通过 LangChain Core 编排检索和分流，使用 FastAPI 与 SQLite 管理复核队列。
 
 **[双语工单助手与运行指南](SERVICE_DESK.md) · [工作流代码](desk.py) · [接口测试](test_desk.py) · [检索实验数据](results/bench.json)**

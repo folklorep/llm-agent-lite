@@ -12,10 +12,12 @@ from typing import Any, Dict, List, Optional
 import requests
 
 from config import config
+from contextlib import nullcontext
 
 
 class LLMClient:
-    def __init__(self) -> None:
+    def __init__(self, meter=None) -> None:
+        self.meter = meter
         config.validate()
         self.url = config.chat_url()
         self.headers = {
@@ -43,17 +45,15 @@ class LLMClient:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
 
-        resp = requests.post(
-            self.url, headers=self.headers, json=payload, timeout=config.TIMEOUT
-        )
-
-        if resp.status_code != 200:
-            # 面试点：为什么要把状态码和响应体一起抛？
-            # 因为 401（key 错）和 429（限流）和 400（参数错）处理方式完全不同
-            raise RuntimeError(f"API 调用失败 [{resp.status_code}] {resp.text[:300]}")
-
-        data = resp.json()
-        return data["choices"][0]["message"]
+        with self.meter.call() if self.meter is not None else nullcontext({}) as record:
+            resp = requests.post(
+                self.url, headers=self.headers, json=payload, timeout=config.TIMEOUT
+            )
+            if resp.status_code != 200:
+                raise RuntimeError(f"API 调用失败 [{resp.status_code}]")
+            data = resp.json()
+            record["usage"] = data.get("usage")
+            return data["choices"][0]["message"]
 
     def chat_stream(self, messages: List[Dict[str, Any]]):
         """流式输出：一个字一个字吐。三期接 Web 界面时用。
@@ -65,7 +65,7 @@ class LLMClient:
             "messages": messages,
             "stream": True,
         }
-        with requests.post(
+        with (self.meter.call() if self.meter is not None else nullcontext({})) as record, requests.post(
             self.url, headers=self.headers, json=payload,
             timeout=config.TIMEOUT, stream=True,
         ) as resp:
@@ -79,7 +79,10 @@ class LLMClient:
                 import json
 
                 try:
-                    delta = json.loads(text)["choices"][0]["delta"]
+                    packet = json.loads(text)
+                    if packet.get("usage") is not None:
+                        record["usage"] = packet["usage"]
+                    delta = packet["choices"][0]["delta"]
                 except (KeyError, IndexError, ValueError):
                     continue
                 if "content" in delta and delta["content"]:
