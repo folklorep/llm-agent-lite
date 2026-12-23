@@ -80,10 +80,16 @@ class LLMClient:
 
                 try:
                     packet = json.loads(text)
+                    if not isinstance(packet, dict):
+                        continue
+                    if packet.get("error") is not None:
+                        raise RuntimeError("模型流返回错误")
                     if packet.get("usage") is not None:
                         record["usage"] = packet["usage"]
                     delta = packet["choices"][0]["delta"]
-                except (KeyError, IndexError, ValueError):
+                except (KeyError, IndexError, TypeError, ValueError):
                     continue
-                if "content" in delta and delta["content"]:
-                    yield delta["content"]
+                if isinstance(delta, dict):
+                    content = delta.get("content")
+                    if isinstance(content, str) and content:
+                        yield content

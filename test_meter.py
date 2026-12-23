@@ -1,7 +1,7 @@
 import json
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from cost_eval import compare
 from llm_client import LLMClient, config
@@ -65,3 +65,91 @@ class Metrics(unittest.TestCase):
         self.assertEqual((a["requests"], b["requests"]), (56,56))
         self.assertEqual((a["model"]["calls"], b["model"]["calls"]), (49,26))
         self.assertEqual(b["model"]["missing_usage"], 26)
+
+
+class MeterBoundaries(unittest.TestCase):
+    def test_no_observations(self):
+        summary = Meter().summary()
+        self.assertEqual(summary["calls"], 0)
+        self.assertIsNone(summary["p95_ms"])
+        self.assertIsNone(summary["estimated_cost"])
+
+    def test_flat_price_without_cache_breakdown(self):
+        m = Meter((2, 5, None))
+        with m.call() as row:
+            row["usage"] = dict(prompt_tokens=200, completion_tokens=40)
+        self.assertEqual(m.summary()["estimated_cost"], "0.0006")
+
+    def test_unknown_cache_split_is_not_zero(self):
+        m = Meter((2, 5, 0))
+        with m.call() as row:
+            row["usage"] = dict(prompt_tokens=200, completion_tokens=40)
+        self.assertIsNone(m.summary()["estimated_cost"])
+
+    def test_bad_cache_counter_invalidates_total(self):
+        for bad in (-1, 3, True, "0"):
+            with self.subTest(cache=bad):
+                m = Meter((2, 5, 1))
+                with m.call() as row:
+                    row["usage"] = dict(prompt_tokens=2, completion_tokens=0, prompt_cache_hit_tokens=bad)
+                self.assertEqual(m.summary()["missing_usage"], 1)
+                self.assertIsNone(m.summary()["estimated_cost"])
+
+    def test_raising_call_cannot_hide_previous_usage(self):
+        m = Meter((2, 5, None))
+        with m.call() as row:
+            row["usage"] = dict(prompt_tokens=2, completion_tokens=3)
+        with self.assertRaises(TimeoutError), m.call():
+            raise TimeoutError()
+        result = m.summary()
+        self.assertEqual((result["calls"], result["failed"], result["known_prompt_tokens"]), (2, 1, 2))
+        self.assertIsNone(result["estimated_cost"])
+
+    @patch("llm_client.requests.post")
+    def test_non_content_stream_packets(self, post):
+        post.return_value.__enter__.return_value.iter_lines.return_value = [
+            b"", b": ping", b"data: null", b"data: []", b'data: {"choices":[{"delta":{}}]}', b'data: {"choices":[{"delta":null}]}',
+            b'data: {"choices":[{"delta":{"content":"ok"}}]}', b"data: [DONE]",
+            b'data: {"choices":[{"delta":{"content":"late"}}]}']
+        with patch.object(config, "validate"):
+            client = LLMClient(meter=Meter())
+        self.assertEqual(list(client.chat_stream([])), ["ok"])
+        self.assertEqual(client.meter.summary()["missing_usage"], 1)
+
+    @patch("llm_client.requests.post")
+    def test_provider_stream_error_is_not_an_empty_success(self, post):
+        response = post.return_value.__enter__.return_value
+        response.iter_lines.return_value = [b'data: {"error":{"message":"private"}}']
+        with patch.object(config, "validate"):
+            client = LLMClient(meter=Meter())
+        with self.assertRaises(RuntimeError) as error:
+            list(client.chat_stream([]))
+        self.assertNotIn("private", str(error.exception))
+        self.assertEqual(client.meter.summary()["failed"], 1)
+
+    @patch("llm_client.requests.post")
+    def test_broken_stream_propagates_failure(self, post):
+        def stream():
+            yield b'data: {"choices":[{"delta":{"content":"partial"}}]}'
+            raise TimeoutError("broken stream")
+        post.return_value.__enter__.return_value.iter_lines.return_value = stream()
+        with patch.object(config, "validate"):
+            client = LLMClient(meter=Meter())
+        it = client.chat_stream([])
+        self.assertEqual(next(it), "partial")
+        with self.assertRaises(TimeoutError):
+            next(it)
+        self.assertEqual(client.meter.summary()["failed"], 1)
+
+    @patch("llm_client.requests.post")
+    def test_tool_request_preserves_choice_and_payload(self, post):
+        tools = [{"type": "function", "function": {"name": "lookup"}}]
+        post.return_value.status_code = 200
+        post.return_value.json.return_value = {"choices": [{"message": {"content": "ok"}}]}
+        with patch.object(config, "validate"):
+            client = LLMClient(meter=Meter())
+        self.assertEqual(client.chat([], tools=tools)["content"], "ok")
+        payload = post.call_args.kwargs["json"]
+        self.assertEqual(payload["tools"], tools)
+        self.assertEqual(payload["tool_choice"], "auto")
+        self.assertEqual(client.meter.summary()["missing_usage"], 1)
