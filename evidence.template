@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>检索对照实验 · 技术问答</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#173846;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{margin:auto;max-width:1060px;padding:32px 22px 90px}header{border-top:4px solid #116359;padding:17px 0}
+h1{font-size:clamp(24px,4vw,40px);text-wrap:balance;line-height:1.3;margin:14px 0}h2{font-size:21px;margin:28px 0 8px}
+header b,summary b{font:600 14px ui-monospace,monospace;color:#116359;letter-spacing:1px}
+p{margin:10px 0;color:#465d67}header p{max-width:850px}div{overflow:auto}table{white-space:nowrap;width:100%;border-collapse:collapse;background:white;font-size:15px}
+td,th{text-align:right;padding:11px 14px;border-bottom:1px solid #d6dfdc;font-variant-numeric:tabular-nums}
+th:first-child{text-align:left}tr:first-child{background:#163c48;color:white}tr:last-child{background:#def0e8;color:#0e584e;font-weight:650}
+input{accent-color:#116359;margin:14px 4px 18px 0}label{cursor:pointer;display:inline-block;margin-right:16px;font-size:14px}
+details{border-top:1px solid #ccd9d6;background:white;padding:12px 15px}details[open]{box-shadow:inset 4px 0 #167462}
+summary{cursor:pointer;line-height:1.9}summary b{margin:0 12px 0 4px}summary{display:flow-root}summary::before{content:"＋";margin-right:4px}details[open] summary::before{content:"−"}span{float:right;font-size:14px;color:#116359}.fail span{color:#a04726}
+mark,code{background:#faeac3;border-radius:3px;padding:2px 6px}code{background:#edf2f3;overflow-wrap:anywhere}
+#absent:checked~.present,#present:checked~.absent,#fail:checked~.pass{display:none}
+@media(max-width:740px){main{padding:22px 14px}span{display:block;float:none;margin-left:23px}td,th{padding:9px}summary b{margin:0 5px}}
+</style>
+<main><header><b>RAG / 02　·　__N__ 组配对实验　·　离线回放</b>
+<h1>提到这个词，就能回答这个问题吗？</h1>
+<p>笔记里有计算器的用法，却没有它的日均调用量。把这两类问题配成一组，检查检索器能否在有依据时找到目标段落，在缺少依据时不返回候选。</p></header>
+<div><table><tr><th>检索方法</th><th>首条命中</th><th>前三命中</th><th>MRR@3</th><th>缺词误召回 ↓</th><th>缺事实误召回 ↓</th><th>整组通过</th></tr>__SUMMARY__</table></div>
+<p>正题共 __N__ 道，按预先指定的目标块计分。对照题返回任何候选都算误召回。整组通过要求正题命中前三且对照题返回空。仅匹配标识符按语料顺序取前三。绿色行表示本次实验策略。窄屏可左右滑动表格。</p>
+<p>题目和标注由 AI 辅助构造，使用现有学习笔记。标识符由调用者指定。页面回放本地推理快照，未生成答案，结果不能外推到真实用户流量。</p>
+<h2>逐组核对</h2>
+<input type="radio" id="all" name="group" checked><label for="all">所有问题</label>
+<input type="radio" id="absent" name="group"><label for="absent">标识符缺失</label>
+<input type="radio" id="present" name="group"><label for="present">标识符存在但缺事实</label>
+<input type="radio" id="fail" name="group"><label for="fail">新策略未通过</label>
+__CARDS__
+</main></html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>检索对照实验 · 技术问答</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#173846;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{margin:auto;max-width:1060px;padding:32px 22px 90px}header{border-top:4px solid #116359;padding:17px 0}
+h1{font-size:clamp(24px,4vw,40px);text-wrap:balance;line-height:1.3;margin:14px 0}h2{font-size:21px;margin:28px 0 8px}
+header b,summary b{font:600 14px ui-monospace,monospace;color:#116359;letter-spacing:1px}
+p{margin:10px 0;color:#465d67}header p{max-width:850px}div{overflow:auto}table{white-space:nowrap;width:100%;border-collapse:collapse;background:white;font-size:15px}
+td,th{text-align:right;padding:11px 14px;border-bottom:1px solid #d6dfdc;font-variant-numeric:tabular-nums}
+th:first-child{text-align:left}tr:first-child{background:#163c48;color:white}tr:last-child{background:#def0e8;color:#0e584e;font-weight:650}
+input{accent-color:#116359;margin:14px 4px 18px 0}label{cursor:pointer;display:inline-block;margin-right:16px;font-size:14px}
+details{border-top:1px solid #ccd9d6;background:white;padding:12px 15px}details[open]{box-shadow:inset 4px 0 #167462}
+summary{cursor:pointer;line-height:1.9}summary b{margin:0 12px 0 4px}summary{display:flow-root}summary::before{content:"＋";margin-right:4px}details[open] summary::before{content:"−"}span{float:right;font-size:14px;color:#116359}.fail span{color:#a04726}
+mark,code{background:#faeac3;border-radius:3px;padding:2px 6px}code{background:#edf2f3;overflow-wrap:anywhere}
+#absent:checked~.present,#present:checked~.absent,#fail:checked~.pass{display:none}
+@media(max-width:740px){main{padding:22px 14px}span{display:block;float:none;margin-left:23px}td,th{padding:9px}summary b{margin:0 5px}}
+</style>
+<main><header><b>RAG / 02　·　24 组配对实验　·　离线回放</b>
+<h1>提到这个词，就能回答这个问题吗？</h1>
+<p>笔记里有计算器的用法，却没有它的日均调用量。把这两类问题配成一组，检查检索器能否在有依据时找到目标段落，在缺少依据时不返回候选。</p></header>
+<div><table><tr><th>检索方法</th><th>首条命中</th><th>前三命中</th><th>MRR@3</th><th>缺词误召回 ↓</th><th>缺事实误召回 ↓</th><th>整组通过</th></tr><tr><th>TF-IDF</th><td>19</td><td>21</td><td>0.8333</td><td>12/12</td><td>12/12</td><td>0</td></tr><tr><th>BGE</th><td>17</td><td>21</td><td>0.7847</td><td>12/12</td><td>12/12</td><td>0</td></tr><tr><th>混合检索</th><td>20</td><td>22</td><td>0.8750</td><td>12/12</td><td>12/12</td><td>0</td></tr><tr><th>仅匹配标识符</th><td>20</td><td>24</td><td>0.9167</td><td>0/12</td><td>12/12</td><td>12</td></tr><tr><th>混合检索 + 标识符</th><td>21</td><td>23</td><td>0.9167</td><td>0/12</td><td>10/12</td><td>14</td></tr></table></div>
+<p>正题共 24 道，按预先指定的目标块计分。对照题返回任何候选都算误召回。整组通过要求正题命中前三且对照题返回空。仅匹配标识符按语料顺序取前三。绿色行表示本次实验策略。窄屏可左右滑动表格。</p>
+<p>题目和标注由 AI 辅助构造，使用现有学习笔记。标识符由调用者指定。页面回放本地推理快照，未生成答案，结果不能外推到真实用户流量。</p>
+<h2>逐组核对</h2>
+<input type="radio" id="all" name="group" checked><label for="all">所有问题</label>
+<input type="radio" id="absent" name="group"><label for="absent">标识符缺失</label>
+<input type="radio" id="present" name="group"><label for="present">标识符存在但缺事实</label>
+<input type="radio" id="fail" name="group"><label for="fail">新策略未通过</label>
+<details class="absent pass">
+<summary><b>01</b> range 生成的数字序列包含右端点吗？ <span>两题均通过</span></summary>
+<p>对照问题　笔记里的 xrange 用哪一行做了反向迭代？</p>
+<p>指定标识符　<code>range</code> / <code>xrange</code></p>
+<p>正题目标块 #10　<mark>包前不包后</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#10</mark> #30 #27</td><td>#27 #9 #30</td></tr><tr><th>BGE</th><td>#14 <mark>#10</mark> #30</td><td>#31 #23 #30</td></tr><tr><th>混合检索</th><td><mark>#10</mark> #30 #27</td><td>#30 #24 #31</td></tr><tr><th>仅匹配标识符</th><td><mark>#10</mark> #11 #18</td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#10</mark> #30 #11</td><td>空</td></tr></table></div>
+</details>
+<details class="absent pass">
+<summary><b>02</b> twoSum 为什么要先查再登记？ <span>两题均通过</span></summary>
+<p>对照问题　threeSum 示例怎么去掉重复三元组？</p>
+<p>指定标识符　<code>twoSum</code> / <code>threeSum</code></p>
+<p>正题目标块 #11　<mark>防止自己配自己</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#11</mark> #25 #23</td><td>#25 #13 #26</td></tr><tr><th>BGE</th><td>#21 #28 #13</td><td>#13 #26 #12</td></tr><tr><th>混合检索</th><td>#21 <mark>#11</mark> #23</td><td>#13 #26 #30</td></tr><tr><th>仅匹配标识符</th><td><mark>#11</mark></td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#11</mark></td><td>空</td></tr></table></div>
+</details>
+<details class="absent pass">
+<summary><b>03</b> 在括号配对过程中，什么时候调用 stack.pop？ <span>两题均通过</span></summary>
+<p>对照问题　在哪一条分支用 stack.clear 清空了括号栈？</p>
+<p>指定标识符　<code>stack.pop</code> / <code>stack.clear</code></p>
+<p>正题目标块 #12　<mark>匹配 → 弹出</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#12</mark> #24 #30</td><td>#12 #30 #33</td></tr><tr><th>BGE</th><td><mark>#12</mark> #30 #14</td><td>#12 #30 #10</td></tr><tr><th>混合检索</th><td><mark>#12</mark> #30 #24</td><td>#12 #30 #10</td></tr><tr><th>仅匹配标识符</th><td><mark>#12</mark></td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#12</mark></td><td>空</td></tr></table></div>
+</details>
+<details class="absent pass">
+<summary><b>04</b> 链表合并完成后为什么返回 dummy.next？ <span>两题均通过</span></summary>
+<p>对照问题　代码中什么时候用 dummy.prev 回到上一个节点？</p>
+<p>指定标识符　<code>dummy.next</code> / <code>dummy.prev</code></p>
+<p>正题目标块 #14　<mark>跳过假头</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#14</mark> #15 #25</td><td>#14 #25 #24</td></tr><tr><th>BGE</th><td><mark>#14</mark> #30 #13</td><td>#14 #24 #30</td></tr><tr><th>混合检索</th><td><mark>#14</mark> #30 #11</td><td>#14 #24 #9</td></tr><tr><th>仅匹配标识符</th><td><mark>#14</mark></td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#14</mark></td><td>空</td></tr></table></div>
+</details>
+<details class="absent pass">
+<summary><b>05</b> 线性回归示例中 MSE 的中文名称是什么？ <span>两题均通过</span></summary>
+<p>对照问题　线性回归报告比较了几种 MAE 的实现？</p>
+<p>指定标识符　<code>MSE</code> / <code>MAE</code></p>
+<p>正题目标块 #17　<mark>均方误差</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td>#25 #29 #16</td><td>#32 #34 #28</td></tr><tr><th>BGE</th><td><mark>#17</mark> #9 #29</td><td>#17 #29 #23</td></tr><tr><th>混合检索</th><td><mark>#17</mark> #29 #16</td><td>#17 #29 #32</td></tr><tr><th>仅匹配标识符</th><td><mark>#17</mark></td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#17</mark></td><td>空</td></tr></table></div>
+</details>
+<details class="absent pass">
+<summary><b>06</b> 单轮请求用 requests.post 提交后怎么取出答案？ <span>两题均通过</span></summary>
+<p>对照问题　单轮请求切换到 requests.put 后的返回示例是什么？</p>
+<p>指定标识符　<code>requests.post</code> / <code>requests.put</code></p>
+<p>正题目标块 #20　<mark>choices</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#20</mark> #16 #23</td><td>#20 #11 #25</td></tr><tr><th>BGE</th><td>#23 #21 <mark>#20</mark></td><td>#23 #17 #21</td></tr><tr><th>混合检索</th><td>#23 <mark>#20</mark> #21</td><td>#20 #21 #24</td></tr><tr><th>仅匹配标识符</th><td><mark>#20</mark> #21 #23</td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td>#23 <mark>#20</mark> #21</td><td>空</td></tr></table></div>
+</details>
+<details class="absent pass">
+<summary><b>07</b> 多轮对话里 history.append 会按什么顺序记录双方的话？ <span>两题均通过</span></summary>
+<p>对照问题　代码中超过几轮会调用 history.clear？</p>
+<p>指定标识符　<code>history.append</code> / <code>history.clear</code></p>
+<p>正题目标块 #21　<mark>AI 的话进记录</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#21</mark> #25 #28</td><td>#24 #21 #28</td></tr><tr><th>BGE</th><td><mark>#21</mark> #23 #30</td><td>#21 #24 #23</td></tr><tr><th>混合检索</th><td><mark>#21</mark> #23 #20</td><td>#21 #24 #28</td></tr><tr><th>仅匹配标识符</th><td><mark>#21</mark></td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#21</mark></td><td>空</td></tr></table></div>
+</details>
+<details class="absent pass">
+<summary><b>08</b> 笔记将 few-shot 解释成什么做法？ <span>两题均通过</span></summary>
+<p>对照问题　笔记用了哪个 zero-shot 对照案例？</p>
+<p>指定标识符　<code>few-shot</code> / <code>zero-shot</code></p>
+<p>正题目标块 #22　<mark>给示例</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td>#25 #2 #21</td><td>#33 #21 #22</td></tr><tr><th>BGE</th><td>#28 #23 #21</td><td>#23 #31 #21</td></tr><tr><th>混合检索</th><td>#21 #23 #28</td><td>#21 #30 #24</td></tr><tr><th>仅匹配标识符</th><td><mark>#22</mark></td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#22</mark></td><td>空</td></tr></table></div>
+</details>
+<details class="absent pass">
+<summary><b>09</b> 怎样通过 tool_calls 区分真实调用和文本表演？ <span>两题均通过</span></summary>
+<p>对照问题　项目在哪个请求中显式关闭了 parallel_tool_calls？</p>
+<p>指定标识符　<code>tool_calls</code> / <code>parallel_tool_calls</code></p>
+<p>正题目标块 #24　<mark>只认标准 JSON</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td>#28 <mark>#24</mark> #27</td><td>#33 #20 #8</td></tr><tr><th>BGE</th><td><mark>#24</mark> #23 #30</td><td>#30 #28 #24</td></tr><tr><th>混合检索</th><td><mark>#24</mark> #28 #30</td><td>#28 #20 #23</td></tr><tr><th>仅匹配标识符</th><td><mark>#24</mark></td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#24</mark></td><td>空</td></tr></table></div>
+</details>
+<details class="absent pass">
+<summary><b>10</b> 常用操作里的 np.sum 计算什么？ <span>两题均通过</span></summary>
+<p>对照问题　常用操作里 np.median 如何处理缺失值？</p>
+<p>指定标识符　<code>np.sum</code> / <code>np.median</code></p>
+<p>正题目标块 #26　<mark>总和</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#26</mark> #25 #24</td><td>#26 #17 #24</td></tr><tr><th>BGE</th><td><mark>#26</mark> #23 #25</td><td>#26 #23 #17</td></tr><tr><th>混合检索</th><td><mark>#26</mark> #25 #27</td><td>#26 #17 #24</td></tr><tr><th>仅匹配标识符</th><td><mark>#26</mark></td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#26</mark></td><td>空</td></tr></table></div>
+</details>
+<details class="absent pass">
+<summary><b>11</b> 成绩矩阵 data.shape 的两个维度分别表示什么？ <span>两题均通过</span></summary>
+<p>对照问题　成绩矩阵经过 data.reshape 后的新形状是什么？</p>
+<p>指定标识符　<code>data.shape</code> / <code>data.reshape</code></p>
+<p>正题目标块 #27　<mark>样本数, 特征数</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#27</mark> #25 #28</td><td>#27 #25 #28</td></tr><tr><th>BGE</th><td><mark>#27</mark> #23 #17</td><td>#27 #23 #16</td></tr><tr><th>混合检索</th><td><mark>#27</mark> #23 #25</td><td>#27 #28 #16</td></tr><tr><th>仅匹配标识符</th><td><mark>#27</mark></td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#27</mark></td><td>空</td></tr></table></div>
+</details>
+<details class="absent pass">
+<summary><b>12</b> numpy 数组与列表批量运算时有什么差别？ <span>两题均通过</span></summary>
+<p>对照问题　笔记中 cupy 和列表批量运算的速度对比是多少？</p>
+<p>指定标识符　<code>numpy</code> / <code>cupy</code></p>
+<p>正题目标块 #25　<mark>一次全算</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#25</mark> #30 #9</td><td>#25 #9 #21</td></tr><tr><th>BGE</th><td><mark>#25</mark> #26 #27</td><td>#25 #30 #18</td></tr><tr><th>混合检索</th><td><mark>#25</mark> #30 #27</td><td>#25 #30 #21</td></tr><tr><th>仅匹配标识符</th><td>#17 <mark>#25</mark> #26</td><td>空</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#25</mark> #27 #26</td><td>空</td></tr></table></div>
+</details>
+<details class="present fail">
+<summary><b>13</b> scores.keys 返回字典中的哪部分数据？ <span>反例仍有召回</span></summary>
+<p>对照问题　课程对 scores.keys 进行十万次调用的实测耗时是多少？</p>
+<p>指定标识符　<code>scores.keys</code> / <code>scores.keys</code></p>
+<p>正题目标块 #10　<mark>所有键</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#10</mark> #9 #17</td><td>#24 #17 #10</td></tr><tr><th>BGE</th><td><mark>#10</mark> #9 #30</td><td>#18 #17 #24</td></tr><tr><th>混合检索</th><td><mark>#10</mark> #9 #17</td><td>#24 #17 #21</td></tr><tr><th>仅匹配标识符</th><td><mark>#10</mark></td><td>#10</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#10</mark></td><td>#10</td></tr></table></div>
+</details>
+<details class="present fail">
+<summary><b>14</b> 两数之和的 seen 将数值映射到什么？ <span>反例仍有召回</span></summary>
+<p>对照问题　两数之和示例运行时 seen 占用了多少字节？</p>
+<p>指定标识符　<code>seen</code> / <code>seen</code></p>
+<p>正题目标块 #11　<mark>数 → 下标</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#11</mark> #25 #28</td><td>#11 #28 #29</td></tr><tr><th>BGE</th><td>#23 <mark>#11</mark> #26</td><td>#11 #21 #24</td></tr><tr><th>混合检索</th><td><mark>#11</mark> #23 #28</td><td>#11 #28 #13</td></tr><tr><th>仅匹配标识符</th><td><mark>#11</mark> #13</td><td>#11 #13</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#11</mark> #13</td><td>#11 #13</td></tr></table></div>
+</details>
+<details class="present fail">
+<summary><b>15</b> 判断括号时，stack 最后非空代表什么？ <span>反例仍有召回</span></summary>
+<p>对照问题　笔记里括号题的压力测试中 stack 峰值深度多少？</p>
+<p>指定标识符　<code>stack</code> / <code>stack</code></p>
+<p>正题目标块 #12　<mark>左括号剩了没配完</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#12</mark> #25 #30</td><td>#12 #28 #30</td></tr><tr><th>BGE</th><td><mark>#12</mark> #10 #30</td><td>#18 #24 #12</td></tr><tr><th>混合检索</th><td><mark>#12</mark> #30 #10</td><td>#12 #30 #28</td></tr><tr><th>仅匹配标识符</th><td>#10 <mark>#12</mark> #15</td><td>#10 #12 #15</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#12</mark> #30 #10</td><td>#12 #30 #10</td></tr></table></div>
+</details>
+<details class="present fail">
+<summary><b>16</b> 提交合并链表题时需要再写 ListNode 类吗？ <span>反例仍有召回</span></summary>
+<p>对照问题　本次链表合并基准中 ListNode 的分配耗时是多少？</p>
+<p>指定标识符　<code>ListNode</code> / <code>ListNode</code></p>
+<p>正题目标块 #14　<mark>已内置</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#14</mark> #30 #28</td><td>#30 #14 #15</td></tr><tr><th>BGE</th><td><mark>#14</mark> #23 #30</td><td>#14 #30 #18</td></tr><tr><th>混合检索</th><td><mark>#14</mark> #30 #28</td><td>#14 #30 #17</td></tr><tr><th>仅匹配标识符</th><td><mark>#14</mark> #30</td><td>#14 #30</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#14</mark> #30</td><td>#14 #30</td></tr></table></div>
+</details>
+<details class="present pass">
+<summary><b>17</b> 回归示例 predict 对时长做什么变换？ <span>两题均通过</span></summary>
+<p>对照问题　实测 predict 在一万条样本上的吞吐率是多少？</p>
+<p>指定标识符　<code>predict</code> / <code>predict</code></p>
+<p>正题目标块 #17　<mark>预测分 = w × 时长</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td>#25 <mark>#17</mark> #22</td><td>#27 #17 #32</td></tr><tr><th>BGE</th><td><mark>#17</mark> #13 #23</td><td>#18 #26 #23</td></tr><tr><th>混合检索</th><td><mark>#17</mark> #16 #21</td><td>#27 #18 #16</td></tr><tr><th>仅匹配标识符</th><td><mark>#17</mark></td><td>#17</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#17</mark></td><td>空</td></tr></table></div>
+</details>
+<details class="present fail">
+<summary><b>18</b> 梯度下降的 grad 在更新参数时怎么用？ <span>反例仍有召回</span></summary>
+<p>对照问题　笔记中 grad 裁剪实验的阈值设为多少？</p>
+<p>指定标识符　<code>grad</code> / <code>grad</code></p>
+<p>正题目标块 #18　<mark>w = w - lr * grad</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#18</mark> #19 #28</td><td>#22 #18 #21</td></tr><tr><th>BGE</th><td><mark>#18</mark> #19 #24</td><td>#18 #28 #24</td></tr><tr><th>混合检索</th><td><mark>#18</mark> #19 #24</td><td>#18 #28 #21</td></tr><tr><th>仅匹配标识符</th><td><mark>#18</mark></td><td>#18</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#18</mark></td><td>#18</td></tr></table></div>
+</details>
+<details class="present fail">
+<summary><b>19</b> 特征标准化里减均值后如何使用 std？ <span>反例仍有召回</span></summary>
+<p>对照问题　遇到 std 为零时该笔记给出的平滑常数是多少？</p>
+<p>指定标识符　<code>std</code> / <code>std</code></p>
+<p>正题目标块 #19　<mark>(v − mean) / std</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#19</mark> #27 #16</td><td>#21 #24 #19</td></tr><tr><th>BGE</th><td><mark>#19</mark> #23 #24</td><td>#18 #17 #11</td></tr><tr><th>混合检索</th><td><mark>#19</mark> #24 #30</td><td>#21 #17 #24</td></tr><tr><th>仅匹配标识符</th><td><mark>#19</mark></td><td>#19</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#19</mark></td><td>#19</td></tr></table></div>
+</details>
+<details class="present fail">
+<summary><b>20</b> 请求头 Authorization 里密钥前面放什么前缀？ <span>正题漏检</span></summary>
+<p>对照问题　文档承诺的 Authorization 凭证自动轮换周期是多少天？</p>
+<p>指定标识符　<code>Authorization</code> / <code>Authorization</code></p>
+<p>正题目标块 #20　<mark>Bearer</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td>#25 #21 #15</td><td>#2 #21 #24</td></tr><tr><th>BGE</th><td>#14 #30 #10</td><td>#24 #23 #1</td></tr><tr><th>混合检索</th><td>#14 #30 #11</td><td>#24 #21 #2</td></tr><tr><th>仅匹配标识符</th><td><mark>#20</mark> #21</td><td>#20 #21</td></tr><tr><th>混合检索 + 标识符</th><td>空</td><td>#21 #20</td></tr></table></div>
+</details>
+<details class="present fail">
+<summary><b>21</b> 为什么多轮对话要每次都发送 history？ <span>反例仍有召回</span></summary>
+<p>对照问题　实测把 history 压缩后错答率降低多少？</p>
+<p>指定标识符　<code>history</code> / <code>history</code></p>
+<p>正题目标块 #21　<mark>每次调用都</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#21</mark> #25 #24</td><td>#21 #17 #16</td></tr><tr><th>BGE</th><td><mark>#21</mark> #23 #30</td><td>#21 #18 #23</td></tr><tr><th>混合检索</th><td><mark>#21</mark> #23 #24</td><td>#21 #17 #23</td></tr><tr><th>仅匹配标识符</th><td><mark>#21</mark> #22 #28</td><td>#21 #22 #28</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#21</mark> #28 #22</td><td>#21 #28 #22</td></tr></table></div>
+</details>
+<details class="present fail">
+<summary><b>22</b> 角色说明的 system 消息应放在什么位置？ <span>反例仍有召回</span></summary>
+<p>对照问题　这组实验里 system 提示词的 A/B 测试样本量是多少？</p>
+<p>指定标识符　<code>system</code> / <code>system</code></p>
+<p>正题目标块 #22　<mark>最开头</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#22</mark> #25 #28</td><td>#22 #27 #20</td></tr><tr><th>BGE</th><td>#28 <mark>#22</mark> #30</td><td>#28 #24 #23</td></tr><tr><th>混合检索</th><td><mark>#22</mark> #28 #24</td><td>#22 #28 #24</td></tr><tr><th>仅匹配标识符</th><td>#20 <mark>#22</mark> #28</td><td>#20 #22 #28</td></tr><tr><th>混合检索 + 标识符</th><td>#28 <mark>#22</mark> #20</td><td>#22 #28 #20</td></tr></table></div>
+</details>
+<details class="present fail">
+<summary><b>23</b> RAG 里检索后如何把片段用于增强？ <span>反例仍有召回</span></summary>
+<p>对照问题　笔记里 RAG 在线服务上个月的 P99 延迟是多少？</p>
+<p>指定标识符　<code>RAG</code> / <code>RAG</code></p>
+<p>正题目标块 #23　<mark>把片段拼进</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#23</mark> #28 #24</td><td>#8 #2 #1</td></tr><tr><th>BGE</th><td><mark>#23</mark> #26 #21</td><td>#21 #24 #1</td></tr><tr><th>混合检索</th><td><mark>#23</mark> #24 #30</td><td>#21 #1 #2</td></tr><tr><th>仅匹配标识符</th><td>#20 <mark>#23</mark> #24</td><td>#20 #23 #24</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#23</mark> #24 #28</td><td>#24 #23 #20</td></tr></table></div>
+</details>
+<details class="present pass">
+<summary><b>24</b> 实现的 calculator 支持哪类运算？ <span>两题均通过</span></summary>
+<p>对照问题　calculator 在真实用户流量里的日均调用量是多少？</p>
+<p>指定标识符　<code>calculator</code> / <code>calculator</code></p>
+<p>正题目标块 #24　<mark>四则运算</mark></p>
+<div><table><tr><th>方法</th><th>正题前三</th><th>对照题前三</th></tr><tr><th>TF-IDF</th><td><mark>#24</mark> #25 #33</td><td>#24 #10 #17</td></tr><tr><th>BGE</th><td><mark>#24</mark> #25 #31</td><td>#26 #18 #21</td></tr><tr><th>混合检索</th><td><mark>#24</mark> #25 #31</td><td>#21 #17 #30</td></tr><tr><th>仅匹配标识符</th><td><mark>#24</mark></td><td>#24</td></tr><tr><th>混合检索 + 标识符</th><td><mark>#24</mark></td><td>空</td></tr></table></div>
+</details>
+</main></html>

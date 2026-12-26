@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import tempfile
 import threading
 from pathlib import Path
@@ -98,6 +99,15 @@ def rank_fusion(dense, lexical, k=RRF_K):
     return [(i, scores[i], ranks[i]) for i in ids]
 
 
+def symbol_matcher(symbol):
+    """Match a literal, case-sensitive code name embedded in Chinese prose."""
+    if not isinstance(symbol, str) or not 1 <= len(symbol) <= 80 or not re.fullmatch(
+        r"[A-Za-z_][A-Za-z0-9_]*(?:[.-][A-Za-z0-9_]+)*", symbol
+    ):
+        raise ValueError("required_symbol must be a code name, e.g. np.sum")
+    return re.compile(r"(?<![A-Za-z0-9_])" + re.escape(symbol) + r"(?![A-Za-z0-9_])").search
+
+
 class LocalIndex:
     def __init__(self, docs, encoder, cache=None):
         self.docs = [dict(d) for d in docs]
@@ -114,21 +124,31 @@ class LocalIndex:
         self.parents = np.asarray(parents, dtype=np.int64)
         self.matrix = np.vstack(parts) if parts else np.empty((0, WIDTH), dtype=np.float32)
 
-    def search(self, query, top_k=3, *, hybrid=False, min_cosine=MIN_COSINE):
+    def search(self, query, top_k=3, *, hybrid=False, min_cosine=MIN_COSINE, required_symbol=None):
         if top_k <= 0 or not self.docs or not query.strip():
             return []
+        eligible = None
+        if required_symbol is not None:
+            match = symbol_matcher(required_symbol)
+            eligible = {i for i, doc in enumerate(self.docs) if match(doc["text"])}
+            if not eligible:
+                return []
         # Return each original passage only once, using its best overlapping window.
         raw = self.matrix @ self.encoder.query(query.strip())
         scores = np.full(len(self.docs), -np.inf, dtype=np.float32)
         np.maximum.at(scores, self.parents, raw)
         best = np.argsort(-scores, kind="stable").tolist()
+        if eligible is not None:
+            best = [i for i in best if i in eligible]
         if scores[best[0]] < min_cosine:
             return []
         if not hybrid:
             return [dict(self.docs[i], score=round(float(scores[i]), 6), engine="semantic")
                     for i in best[:top_k]]
         n = max(top_k, CANDIDATES)
-        lexical = [r["_idx"] for r in self.lexical.search(query, n)]
+        # Filter before truncation so an eligible passage below the global cutoff survives.
+        pool = self.lexical.search(query, len(self.docs) if eligible is not None else n)
+        lexical = [r["_idx"] for r in pool if eligible is None or r["_idx"] in eligible][:n]
         order = rank_fusion(best[:n], lexical)
         return [dict(self.docs[i], score=round(score, 9), ranks=ranks,
                      cosine=round(float(scores[i]), 6), engine="hybrid")

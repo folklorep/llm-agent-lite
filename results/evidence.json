@@ -1,0 +1,1235 @@
+{
+  "metadata": {
+    "dataset": "e56f5b12b82e2d68b9db7a12f8fc7fc58216d2f8173a3904e6f1428649f20ef3",
+    "revision": "75c43b069aac4d136ba6bc1122f995fedcfd2781",
+    "depth": 10,
+    "min_cosine": 0.4,
+    "rrf_k": 60
+  },
+  "runs": [
+    {
+      "id": 1,
+      "positive": {
+        "tfidf": [
+          10,
+          30,
+          27
+        ],
+        "bge": [
+          14,
+          10,
+          30
+        ],
+        "hybrid": [
+          10,
+          30,
+          27
+        ],
+        "literal": [
+          10,
+          11,
+          18
+        ],
+        "constrained": [
+          10,
+          30,
+          11
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          27,
+          9,
+          30
+        ],
+        "bge": [
+          31,
+          23,
+          30
+        ],
+        "hybrid": [
+          30,
+          24,
+          31
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 2,
+      "positive": {
+        "tfidf": [
+          11,
+          25,
+          23
+        ],
+        "bge": [
+          21,
+          28,
+          13
+        ],
+        "hybrid": [
+          21,
+          11,
+          23
+        ],
+        "literal": [
+          11
+        ],
+        "constrained": [
+          11
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          25,
+          13,
+          26
+        ],
+        "bge": [
+          13,
+          26,
+          12
+        ],
+        "hybrid": [
+          13,
+          26,
+          30
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 3,
+      "positive": {
+        "tfidf": [
+          12,
+          24,
+          30
+        ],
+        "bge": [
+          12,
+          30,
+          14
+        ],
+        "hybrid": [
+          12,
+          30,
+          24
+        ],
+        "literal": [
+          12
+        ],
+        "constrained": [
+          12
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          12,
+          30,
+          33
+        ],
+        "bge": [
+          12,
+          30,
+          10
+        ],
+        "hybrid": [
+          12,
+          30,
+          10
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 4,
+      "positive": {
+        "tfidf": [
+          14,
+          15,
+          25
+        ],
+        "bge": [
+          14,
+          30,
+          13
+        ],
+        "hybrid": [
+          14,
+          30,
+          11
+        ],
+        "literal": [
+          14
+        ],
+        "constrained": [
+          14
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          14,
+          25,
+          24
+        ],
+        "bge": [
+          14,
+          24,
+          30
+        ],
+        "hybrid": [
+          14,
+          24,
+          9
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 5,
+      "positive": {
+        "tfidf": [
+          25,
+          29,
+          16
+        ],
+        "bge": [
+          17,
+          9,
+          29
+        ],
+        "hybrid": [
+          17,
+          29,
+          16
+        ],
+        "literal": [
+          17
+        ],
+        "constrained": [
+          17
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          32,
+          34,
+          28
+        ],
+        "bge": [
+          17,
+          29,
+          23
+        ],
+        "hybrid": [
+          17,
+          29,
+          32
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 6,
+      "positive": {
+        "tfidf": [
+          20,
+          16,
+          23
+        ],
+        "bge": [
+          23,
+          21,
+          20
+        ],
+        "hybrid": [
+          23,
+          20,
+          21
+        ],
+        "literal": [
+          20,
+          21,
+          23
+        ],
+        "constrained": [
+          23,
+          20,
+          21
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          20,
+          11,
+          25
+        ],
+        "bge": [
+          23,
+          17,
+          21
+        ],
+        "hybrid": [
+          20,
+          21,
+          24
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 7,
+      "positive": {
+        "tfidf": [
+          21,
+          25,
+          28
+        ],
+        "bge": [
+          21,
+          23,
+          30
+        ],
+        "hybrid": [
+          21,
+          23,
+          20
+        ],
+        "literal": [
+          21
+        ],
+        "constrained": [
+          21
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          24,
+          21,
+          28
+        ],
+        "bge": [
+          21,
+          24,
+          23
+        ],
+        "hybrid": [
+          21,
+          24,
+          28
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 8,
+      "positive": {
+        "tfidf": [
+          25,
+          2,
+          21
+        ],
+        "bge": [
+          28,
+          23,
+          21
+        ],
+        "hybrid": [
+          21,
+          23,
+          28
+        ],
+        "literal": [
+          22
+        ],
+        "constrained": [
+          22
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          33,
+          21,
+          22
+        ],
+        "bge": [
+          23,
+          31,
+          21
+        ],
+        "hybrid": [
+          21,
+          30,
+          24
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 9,
+      "positive": {
+        "tfidf": [
+          28,
+          24,
+          27
+        ],
+        "bge": [
+          24,
+          23,
+          30
+        ],
+        "hybrid": [
+          24,
+          28,
+          30
+        ],
+        "literal": [
+          24
+        ],
+        "constrained": [
+          24
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          33,
+          20,
+          8
+        ],
+        "bge": [
+          30,
+          28,
+          24
+        ],
+        "hybrid": [
+          28,
+          20,
+          23
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 10,
+      "positive": {
+        "tfidf": [
+          26,
+          25,
+          24
+        ],
+        "bge": [
+          26,
+          23,
+          25
+        ],
+        "hybrid": [
+          26,
+          25,
+          27
+        ],
+        "literal": [
+          26
+        ],
+        "constrained": [
+          26
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          26,
+          17,
+          24
+        ],
+        "bge": [
+          26,
+          23,
+          17
+        ],
+        "hybrid": [
+          26,
+          17,
+          24
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 11,
+      "positive": {
+        "tfidf": [
+          27,
+          25,
+          28
+        ],
+        "bge": [
+          27,
+          23,
+          17
+        ],
+        "hybrid": [
+          27,
+          23,
+          25
+        ],
+        "literal": [
+          27
+        ],
+        "constrained": [
+          27
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          27,
+          25,
+          28
+        ],
+        "bge": [
+          27,
+          23,
+          16
+        ],
+        "hybrid": [
+          27,
+          28,
+          16
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 12,
+      "positive": {
+        "tfidf": [
+          25,
+          30,
+          9
+        ],
+        "bge": [
+          25,
+          26,
+          27
+        ],
+        "hybrid": [
+          25,
+          30,
+          27
+        ],
+        "literal": [
+          17,
+          25,
+          26
+        ],
+        "constrained": [
+          25,
+          27,
+          26
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          25,
+          9,
+          21
+        ],
+        "bge": [
+          25,
+          30,
+          18
+        ],
+        "hybrid": [
+          25,
+          30,
+          21
+        ],
+        "literal": [],
+        "constrained": []
+      }
+    },
+    {
+      "id": 13,
+      "positive": {
+        "tfidf": [
+          10,
+          9,
+          17
+        ],
+        "bge": [
+          10,
+          9,
+          30
+        ],
+        "hybrid": [
+          10,
+          9,
+          17
+        ],
+        "literal": [
+          10
+        ],
+        "constrained": [
+          10
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          24,
+          17,
+          10
+        ],
+        "bge": [
+          18,
+          17,
+          24
+        ],
+        "hybrid": [
+          24,
+          17,
+          21
+        ],
+        "literal": [
+          10
+        ],
+        "constrained": [
+          10
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "positive": {
+        "tfidf": [
+          11,
+          25,
+          28
+        ],
+        "bge": [
+          23,
+          11,
+          26
+        ],
+        "hybrid": [
+          11,
+          23,
+          28
+        ],
+        "literal": [
+          11,
+          13
+        ],
+        "constrained": [
+          11,
+          13
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          11,
+          28,
+          29
+        ],
+        "bge": [
+          11,
+          21,
+          24
+        ],
+        "hybrid": [
+          11,
+          28,
+          13
+        ],
+        "literal": [
+          11,
+          13
+        ],
+        "constrained": [
+          11,
+          13
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "positive": {
+        "tfidf": [
+          12,
+          25,
+          30
+        ],
+        "bge": [
+          12,
+          10,
+          30
+        ],
+        "hybrid": [
+          12,
+          30,
+          10
+        ],
+        "literal": [
+          10,
+          12,
+          15
+        ],
+        "constrained": [
+          12,
+          30,
+          10
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          12,
+          28,
+          30
+        ],
+        "bge": [
+          18,
+          24,
+          12
+        ],
+        "hybrid": [
+          12,
+          30,
+          28
+        ],
+        "literal": [
+          10,
+          12,
+          15
+        ],
+        "constrained": [
+          12,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "positive": {
+        "tfidf": [
+          14,
+          30,
+          28
+        ],
+        "bge": [
+          14,
+          23,
+          30
+        ],
+        "hybrid": [
+          14,
+          30,
+          28
+        ],
+        "literal": [
+          14,
+          30
+        ],
+        "constrained": [
+          14,
+          30
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          30,
+          14,
+          15
+        ],
+        "bge": [
+          14,
+          30,
+          18
+        ],
+        "hybrid": [
+          14,
+          30,
+          17
+        ],
+        "literal": [
+          14,
+          30
+        ],
+        "constrained": [
+          14,
+          30
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "positive": {
+        "tfidf": [
+          25,
+          17,
+          22
+        ],
+        "bge": [
+          17,
+          13,
+          23
+        ],
+        "hybrid": [
+          17,
+          16,
+          21
+        ],
+        "literal": [
+          17
+        ],
+        "constrained": [
+          17
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          27,
+          17,
+          32
+        ],
+        "bge": [
+          18,
+          26,
+          23
+        ],
+        "hybrid": [
+          27,
+          18,
+          16
+        ],
+        "literal": [
+          17
+        ],
+        "constrained": []
+      }
+    },
+    {
+      "id": 18,
+      "positive": {
+        "tfidf": [
+          18,
+          19,
+          28
+        ],
+        "bge": [
+          18,
+          19,
+          24
+        ],
+        "hybrid": [
+          18,
+          19,
+          24
+        ],
+        "literal": [
+          18
+        ],
+        "constrained": [
+          18
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          22,
+          18,
+          21
+        ],
+        "bge": [
+          18,
+          28,
+          24
+        ],
+        "hybrid": [
+          18,
+          28,
+          21
+        ],
+        "literal": [
+          18
+        ],
+        "constrained": [
+          18
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "positive": {
+        "tfidf": [
+          19,
+          27,
+          16
+        ],
+        "bge": [
+          19,
+          23,
+          24
+        ],
+        "hybrid": [
+          19,
+          24,
+          30
+        ],
+        "literal": [
+          19
+        ],
+        "constrained": [
+          19
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          21,
+          24,
+          19
+        ],
+        "bge": [
+          18,
+          17,
+          11
+        ],
+        "hybrid": [
+          21,
+          17,
+          24
+        ],
+        "literal": [
+          19
+        ],
+        "constrained": [
+          19
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "positive": {
+        "tfidf": [
+          25,
+          21,
+          15
+        ],
+        "bge": [
+          14,
+          30,
+          10
+        ],
+        "hybrid": [
+          14,
+          30,
+          11
+        ],
+        "literal": [
+          20,
+          21
+        ],
+        "constrained": []
+      },
+      "negative": {
+        "tfidf": [
+          2,
+          21,
+          24
+        ],
+        "bge": [
+          24,
+          23,
+          1
+        ],
+        "hybrid": [
+          24,
+          21,
+          2
+        ],
+        "literal": [
+          20,
+          21
+        ],
+        "constrained": [
+          21,
+          20
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "positive": {
+        "tfidf": [
+          21,
+          25,
+          24
+        ],
+        "bge": [
+          21,
+          23,
+          30
+        ],
+        "hybrid": [
+          21,
+          23,
+          24
+        ],
+        "literal": [
+          21,
+          22,
+          28
+        ],
+        "constrained": [
+          21,
+          28,
+          22
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          21,
+          17,
+          16
+        ],
+        "bge": [
+          21,
+          18,
+          23
+        ],
+        "hybrid": [
+          21,
+          17,
+          23
+        ],
+        "literal": [
+          21,
+          22,
+          28
+        ],
+        "constrained": [
+          21,
+          28,
+          22
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "positive": {
+        "tfidf": [
+          22,
+          25,
+          28
+        ],
+        "bge": [
+          28,
+          22,
+          30
+        ],
+        "hybrid": [
+          22,
+          28,
+          24
+        ],
+        "literal": [
+          20,
+          22,
+          28
+        ],
+        "constrained": [
+          28,
+          22,
+          20
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          22,
+          27,
+          20
+        ],
+        "bge": [
+          28,
+          24,
+          23
+        ],
+        "hybrid": [
+          22,
+          28,
+          24
+        ],
+        "literal": [
+          20,
+          22,
+          28
+        ],
+        "constrained": [
+          22,
+          28,
+          20
+        ]
+      }
+    },
+    {
+      "id": 23,
+      "positive": {
+        "tfidf": [
+          23,
+          28,
+          24
+        ],
+        "bge": [
+          23,
+          26,
+          21
+        ],
+        "hybrid": [
+          23,
+          24,
+          30
+        ],
+        "literal": [
+          20,
+          23,
+          24
+        ],
+        "constrained": [
+          23,
+          24,
+          28
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          8,
+          2,
+          1
+        ],
+        "bge": [
+          21,
+          24,
+          1
+        ],
+        "hybrid": [
+          21,
+          1,
+          2
+        ],
+        "literal": [
+          20,
+          23,
+          24
+        ],
+        "constrained": [
+          24,
+          23,
+          20
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "positive": {
+        "tfidf": [
+          24,
+          25,
+          33
+        ],
+        "bge": [
+          24,
+          25,
+          31
+        ],
+        "hybrid": [
+          24,
+          25,
+          31
+        ],
+        "literal": [
+          24
+        ],
+        "constrained": [
+          24
+        ]
+      },
+      "negative": {
+        "tfidf": [
+          24,
+          10,
+          17
+        ],
+        "bge": [
+          26,
+          18,
+          21
+        ],
+        "hybrid": [
+          21,
+          17,
+          30
+        ],
+        "literal": [
+          24
+        ],
+        "constrained": []
+      }
+    }
+  ],
+  "metrics": {
+    "tfidf": {
+      "hit1": 19,
+      "hit3": 21,
+      "mrr3": 0.8333,
+      "false_retrievals": 24,
+      "absent": 12,
+      "present": 12,
+      "pair_success": 0
+    },
+    "bge": {
+      "hit1": 17,
+      "hit3": 21,
+      "mrr3": 0.7847,
+      "false_retrievals": 24,
+      "absent": 12,
+      "present": 12,
+      "pair_success": 0
+    },
+    "hybrid": {
+      "hit1": 20,
+      "hit3": 22,
+      "mrr3": 0.875,
+      "false_retrievals": 24,
+      "absent": 12,
+      "present": 12,
+      "pair_success": 0
+    },
+    "literal": {
+      "hit1": 20,
+      "hit3": 24,
+      "mrr3": 0.9167,
+      "false_retrievals": 12,
+      "absent": 0,
+      "present": 12,
+      "pair_success": 12
+    },
+    "constrained": {
+      "hit1": 21,
+      "hit3": 23,
+      "mrr3": 0.9167,
+      "false_retrievals": 10,
+      "absent": 0,
+      "present": 10,
+      "pair_success": 14
+    }
+  }
+}

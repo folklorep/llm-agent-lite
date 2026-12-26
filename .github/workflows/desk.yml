@@ -14,10 +14,10 @@ jobs:
       LANGCHAIN_TRACING_V2: "false"
       LANGSMITH_TRACING: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install local workflow dependencies
@@ -25,6 +25,7 @@ jobs:
       - name: Check workflow, storage and offline routing
         run: |
           python -m unittest test_desk test_workflow test_routing test_semantic test_grounded test_meter test_scoped
+          python evidence_lab.py --check
           python routing_eval.py
           python render_demo.py
           git diff --exit-code -- desk.html results/cases.json

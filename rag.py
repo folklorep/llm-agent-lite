@@ -181,13 +181,14 @@ def _retrieve_rerank(query: str, items: List[Dict], top_k: int) -> List[Dict]:
     )
     try:
         resp = LLMClient().chat([{"role": "user", "content": prompt}])
-        raw = resp.get("content") or ""
-        order = []
-        for n in (int(x) for x in re.findall(r"\d+", raw)):
-            if 0 <= n < len(recall) and n not in order:
-                order.append(n)
-        if order:
-            return [recall[i] for i in order[:top_k]]
+        raw = (resp.get("content") or "").strip()
+        if raw == "无":
+            return []
+        # Only a complete list of IDs may override the coarse order.
+        if re.fullmatch(r"[0-9]+(?:\s*[,，]\s*[0-9]+)*", raw):
+            order = list(dict.fromkeys(int(x) for x in re.split("[,，]", raw)))
+            if all(i < len(recall) for i in order):
+                return [recall[i] for i in order[:top_k]]
     except Exception:  # noqa: BLE001 —— 精排是增强，失败不能影响主流程
         pass
     return recall[:top_k]
@@ -222,7 +223,7 @@ def use_mode(mode):
         _selection.reset(token)
 
 
-def retrieve(query: str, top_k: int = 3, *, mode=None) -> List[Dict[str, Any]]:
+def retrieve(query: str, top_k: int = 3, *, mode=None, required_symbol=None) -> List[Dict[str, Any]]:
     """Return the original text, tag, source and score for each result."""
     if top_k <= 0 or not query.strip():
         return []
@@ -231,7 +232,10 @@ def retrieve(query: str, top_k: int = 3, *, mode=None) -> List[Dict[str, Any]]:
         if not bge_assets.ready():
             raise RuntimeError("请安装 requirements-semantic.txt 并运行 python bge_assets.py")
         from semantic import get_index
-        return get_index(corpus()).search(query, top_k, hybrid=engine == "hybrid")
+        return get_index(corpus()).search(query, top_k, hybrid=engine == "hybrid",
+                                          required_symbol=required_symbol)
+    if required_symbol is not None:
+        raise ValueError("required_symbol requires semantic or hybrid mode")
     return _MODES[engine](query, corpus(), top_k)
 
 

@@ -1,0 +1,221 @@
+{
+  "corpus_sha256": "142e7e69a249fff750f9db83eabd81316a427a2cf3e9bda88f39145b84cfdd57",
+  "pairs": [
+    {
+      "id": 1,
+      "doc": 10,
+      "term": "range",
+      "query": "range 生成的数字序列包含右端点吗？",
+      "anchor": "包前不包后",
+      "negative_term": "xrange",
+      "negative": "笔记里的 xrange 用哪一行做了反向迭代？"
+    },
+    {
+      "id": 2,
+      "doc": 11,
+      "term": "twoSum",
+      "query": "twoSum 为什么要先查再登记？",
+      "anchor": "防止自己配自己",
+      "negative_term": "threeSum",
+      "negative": "threeSum 示例怎么去掉重复三元组？"
+    },
+    {
+      "id": 3,
+      "doc": 12,
+      "term": "stack.pop",
+      "query": "在括号配对过程中，什么时候调用 stack.pop？",
+      "anchor": "匹配 → 弹出",
+      "negative_term": "stack.clear",
+      "negative": "在哪一条分支用 stack.clear 清空了括号栈？"
+    },
+    {
+      "id": 4,
+      "doc": 14,
+      "term": "dummy.next",
+      "query": "链表合并完成后为什么返回 dummy.next？",
+      "anchor": "跳过假头",
+      "negative_term": "dummy.prev",
+      "negative": "代码中什么时候用 dummy.prev 回到上一个节点？"
+    },
+    {
+      "id": 5,
+      "doc": 17,
+      "term": "MSE",
+      "query": "线性回归示例中 MSE 的中文名称是什么？",
+      "anchor": "均方误差",
+      "negative_term": "MAE",
+      "negative": "线性回归报告比较了几种 MAE 的实现？"
+    },
+    {
+      "id": 6,
+      "doc": 20,
+      "term": "requests.post",
+      "query": "单轮请求用 requests.post 提交后怎么取出答案？",
+      "anchor": "choices",
+      "negative_term": "requests.put",
+      "negative": "单轮请求切换到 requests.put 后的返回示例是什么？"
+    },
+    {
+      "id": 7,
+      "doc": 21,
+      "term": "history.append",
+      "query": "多轮对话里 history.append 会按什么顺序记录双方的话？",
+      "anchor": "AI 的话进记录",
+      "negative_term": "history.clear",
+      "negative": "代码中超过几轮会调用 history.clear？"
+    },
+    {
+      "id": 8,
+      "doc": 22,
+      "term": "few-shot",
+      "query": "笔记将 few-shot 解释成什么做法？",
+      "anchor": "给示例",
+      "negative_term": "zero-shot",
+      "negative": "笔记用了哪个 zero-shot 对照案例？"
+    },
+    {
+      "id": 9,
+      "doc": 24,
+      "term": "tool_calls",
+      "query": "怎样通过 tool_calls 区分真实调用和文本表演？",
+      "anchor": "只认标准 JSON",
+      "negative_term": "parallel_tool_calls",
+      "negative": "项目在哪个请求中显式关闭了 parallel_tool_calls？"
+    },
+    {
+      "id": 10,
+      "doc": 26,
+      "term": "np.sum",
+      "query": "常用操作里的 np.sum 计算什么？",
+      "anchor": "总和",
+      "negative_term": "np.median",
+      "negative": "常用操作里 np.median 如何处理缺失值？"
+    },
+    {
+      "id": 11,
+      "doc": 27,
+      "term": "data.shape",
+      "query": "成绩矩阵 data.shape 的两个维度分别表示什么？",
+      "anchor": "样本数, 特征数",
+      "negative_term": "data.reshape",
+      "negative": "成绩矩阵经过 data.reshape 后的新形状是什么？"
+    },
+    {
+      "id": 12,
+      "doc": 25,
+      "term": "numpy",
+      "query": "numpy 数组与列表批量运算时有什么差别？",
+      "anchor": "一次全算",
+      "negative_term": "cupy",
+      "negative": "笔记中 cupy 和列表批量运算的速度对比是多少？"
+    },
+    {
+      "id": 13,
+      "doc": 10,
+      "term": "scores.keys",
+      "query": "scores.keys 返回字典中的哪部分数据？",
+      "anchor": "所有键",
+      "negative_term": "scores.keys",
+      "negative": "课程对 scores.keys 进行十万次调用的实测耗时是多少？"
+    },
+    {
+      "id": 14,
+      "doc": 11,
+      "term": "seen",
+      "query": "两数之和的 seen 将数值映射到什么？",
+      "anchor": "数 → 下标",
+      "negative_term": "seen",
+      "negative": "两数之和示例运行时 seen 占用了多少字节？"
+    },
+    {
+      "id": 15,
+      "doc": 12,
+      "term": "stack",
+      "query": "判断括号时，stack 最后非空代表什么？",
+      "anchor": "左括号剩了没配完",
+      "negative_term": "stack",
+      "negative": "笔记里括号题的压力测试中 stack 峰值深度多少？"
+    },
+    {
+      "id": 16,
+      "doc": 14,
+      "term": "ListNode",
+      "query": "提交合并链表题时需要再写 ListNode 类吗？",
+      "anchor": "已内置",
+      "negative_term": "ListNode",
+      "negative": "本次链表合并基准中 ListNode 的分配耗时是多少？"
+    },
+    {
+      "id": 17,
+      "doc": 17,
+      "term": "predict",
+      "query": "回归示例 predict 对时长做什么变换？",
+      "anchor": "预测分 = w × 时长",
+      "negative_term": "predict",
+      "negative": "实测 predict 在一万条样本上的吞吐率是多少？"
+    },
+    {
+      "id": 18,
+      "doc": 18,
+      "term": "grad",
+      "query": "梯度下降的 grad 在更新参数时怎么用？",
+      "anchor": "w = w - lr * grad",
+      "negative_term": "grad",
+      "negative": "笔记中 grad 裁剪实验的阈值设为多少？"
+    },
+    {
+      "id": 19,
+      "doc": 19,
+      "term": "std",
+      "query": "特征标准化里减均值后如何使用 std？",
+      "anchor": "(v − mean) / std",
+      "negative_term": "std",
+      "negative": "遇到 std 为零时该笔记给出的平滑常数是多少？"
+    },
+    {
+      "id": 20,
+      "doc": 20,
+      "term": "Authorization",
+      "query": "请求头 Authorization 里密钥前面放什么前缀？",
+      "anchor": "Bearer",
+      "negative_term": "Authorization",
+      "negative": "文档承诺的 Authorization 凭证自动轮换周期是多少天？"
+    },
+    {
+      "id": 21,
+      "doc": 21,
+      "term": "history",
+      "query": "为什么多轮对话要每次都发送 history？",
+      "anchor": "每次调用都",
+      "negative_term": "history",
+      "negative": "实测把 history 压缩后错答率降低多少？"
+    },
+    {
+      "id": 22,
+      "doc": 22,
+      "term": "system",
+      "query": "角色说明的 system 消息应放在什么位置？",
+      "anchor": "最开头",
+      "negative_term": "system",
+      "negative": "这组实验里 system 提示词的 A/B 测试样本量是多少？"
+    },
+    {
+      "id": 23,
+      "doc": 23,
+      "term": "RAG",
+      "query": "RAG 里检索后如何把片段用于增强？",
+      "anchor": "把片段拼进",
+      "negative_term": "RAG",
+      "negative": "笔记里 RAG 在线服务上个月的 P99 延迟是多少？"
+    },
+    {
+      "id": 24,
+      "doc": 24,
+      "term": "calculator",
+      "query": "实现的 calculator 支持哪类运算？",
+      "anchor": "四则运算",
+      "negative_term": "calculator",
+      "negative": "calculator 在真实用户流量里的日均调用量是多少？"
+    }
+  ]
+}
