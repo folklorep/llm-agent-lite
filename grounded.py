@@ -1,8 +1,9 @@
 """Optional, read-only drafts backed by reviewed doc-ingest publications."""
-from typing import Callable
+from decimal import Decimal
+from typing import Callable, Literal
 import httpx
 from fastapi import APIRouter, Request
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 
 class Question(BaseModel):
@@ -39,14 +40,69 @@ def review(reason):
     return {"status": "review", "reason": reason, "source": None, "draft": None}
 
 
+METRIC_TOPIC = r"^MET-0[1-6]\.(en|zh)$"
+UNITS = {"p95_latency": {"ms", "s"}, "success_rate": {"%"}, "requests": {"count"}}
+
+
+class MetricEvidence(Evidence):
+    topic: str = Field(pattern=METRIC_TOPIC)
+
+
+class MetricClaim(BaseModel):
+    """A single explicit claim, never inferred from arbitrary question text."""
+    model_config = ConfigDict(strict=True, extra="forbid")
+    topic: str = Field(pattern=METRIC_TOPIC)
+    revision: int = Field(ge=1, le=10**9)
+    month: str = Field(pattern=r"^[1-9][0-9]{3}-(0[1-9]|1[0-2])$")
+    metric: Literal["p95_latency", "success_rate", "requests"]
+    value: str = Field(pattern=r"^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$")
+    unit: Literal["ms", "s", "%", "count"]
+
+    @model_validator(mode="after")
+    def valid_measurement(self):
+        if self.unit not in UNITS[self.metric]:
+            raise ValueError("unit does not match metric")
+        if self.unit == "%" and Decimal(self.value) > 100:
+            raise ValueError("invalid percentage")
+        if self.unit == "count" and "." in self.value:
+            raise ValueError("integer count required")
+        return self
+
+
+def verify_metric(claim: MetricClaim, latest: MetricEvidence):
+    """A reviewed excerpt contains complete records separated by semicolons."""
+    if latest.revision != claim.revision:
+        return review("stale_revision")
+    matches = []
+    for row in latest.quote.split(";"):
+        try:
+            topic, month, metric, measurement = (part.strip() for part in row.split("|"))
+            value, unit = measurement.split()
+            fact = MetricClaim(topic=topic, revision=latest.revision, month=month,
+                               metric=metric, value=value, unit=unit)
+        except ValueError:
+            return review("invalid_metric_source")
+        if topic != latest.topic:
+            return review("topic_mismatch")
+        if month == claim.month and metric == claim.metric:
+            matches.append((fact, row.strip()))
+    if not matches:
+        return review("metric_missing")
+    if len(matches) != 1:
+        return review("ambiguous_metric")
+    fact, line = matches[0]
+    if fact.unit != claim.unit:
+        return review("unit_mismatch")
+    if Decimal(fact.value) != Decimal(claim.value):
+        return review("value_mismatch")
+    return {"status": "verified", "reason": "metric_match", "draft": None,
+            "source": dict(latest.model_dump(exclude={"quote"}), quote=line)}
+
+
 def routes(classify: Callable, reader: Callable | None, *, scoped=False):
     api = APIRouter(prefix="/v1/grounded", tags=["evidence preview"])
 
-    def resolve(q, request, prior=None):
-        routed = classify(q)
-        if routed["routing_reason"]:
-            return review(routed["routing_reason"])
-        topic = routed["hits"][0]["id"] + "." + routed["language"]
+    def current(topic, request, schema):
         if reader is None:
             return review("reader_disabled")
         try:
@@ -62,11 +118,28 @@ def routes(classify: Callable, reader: Callable | None, *, scoped=False):
             if response.status_code != 200:
                 return review({404: "unpublished", 410: "withdrawn", 409: "index_changed"}.get(
                     response.status_code, "evidence_unavailable"))
-            latest = Evidence.model_validate(response.json())
+            latest = schema.model_validate(response.json())
         except (httpx.HTTPError, OSError, ValueError, ValidationError):
             return review("evidence_unavailable")
         if latest.topic != topic:
             return review("topic_mismatch")
+        return latest
+
+    @api.post("/verify-metric")
+    def check_metric(item: MetricClaim, request: Request):
+        result = current(item.topic, request, MetricEvidence)
+        if isinstance(result, MetricEvidence):
+            return verify_metric(item, result)
+        return result
+
+    def resolve(q, request, prior=None):
+        routed = classify(q)
+        if routed["routing_reason"]:
+            return review(routed["routing_reason"])
+        topic = routed["hits"][0]["id"] + "." + routed["language"]
+        latest = current(topic, request, Evidence)
+        if not isinstance(latest, Evidence):
+            return latest
         if prior is not None:
             if prior.source.topic != topic:
                 return review("topic_mismatch")

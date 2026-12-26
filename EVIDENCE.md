@@ -23,3 +23,24 @@ python ../doc-ingest/replay.py
 ### 常见误差
 
 [预览测试](test_grounded.py)覆盖草稿来源被修改、服务超时、错误语言、无效载荷及不应外发请求的场景。[既有动作校验](ROUTING.md)仍先执行。真实业务需要权限、发布审批、不可篡改审计及发送时再次检查。
+
+## 月度指标核验
+
+假设回单服务 11 月的 P95 延迟为 125 毫秒，另一个月的请求量恰好也是 125。检索到数字不能说明指标正确。工作区版 `scoped:app` 提供只读接口 `POST /v1/grounded/verify-metric`。调用方提交一条明确的断言，不能传入来源地址、引文或工作区名称。
+
+```json
+{"topic":"MET-05.en","revision":1,"month":"2026-11","metric":"p95_latency","value":"125.00","unit":"ms"}
+```
+
+文档服务使用访问令牌定位工作区。发布者在同一文本块内选择完整记录，示例如下。
+
+```text
+MET-05.en | 2026-11 | p95_latency | 125 ms; MET-05.en | 2026-12 | requests | 125 count
+```
+
+- 支持 MET-01 至 MET-06，后缀 .zh 或 .en。与操作手册 OPS 分开发布。只读最新修订，旧版请求返回 `stale_revision`。
+- 逐行验证格式和主题，按月份、指标找唯一一行。缺失、重复或有任意损坏行都转复核。延迟接受 ms 或 s，不换算。成功率为 0 到 100 的百分数，请求量为非负整数 count。数值用十进制字符串，最多 12 位整数和 6 位小数，按 Decimal 比较。
+- 示例返回 `verified`，source.quote 仅含第一行。页码和指纹仍指向发布来源，未为单行重算。改为 125 s 得 `unit_mismatch`，改成 12 月得 `metric_missing`。业务不符返回 HTTP 200、`review` 和空来源，非法请求返回 422。两种业务状态都不生成草稿。
+- 只证明读取时与选定摘录一致。核验范围不含摘录之外的冲突、原始统计是否可信或任意自然语言的语义。该接口独立于自由文本检索。
+
+在本仓库执行 `python -m unittest test_grounded.MetricChecks`。另见 [三份模拟 PDF 的两服务测试](https://github.com/folklorep/doc-ingest/blob/main/EVIDENCE.md#月度指标联调)。
